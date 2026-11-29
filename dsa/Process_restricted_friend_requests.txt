@@ -1,0 +1,102 @@
+# Date: 29/11/2026
+# Problem: https://leetcode.com/problems/process-restricted-friend-requests/
+# Leetcode Problem No: 2076
+# Relevance: Union Find, Graph
+
+from typing import List
+
+class DSU:
+    def __init__(self, n: int):
+        self.n = n
+        self.parents = list(range(self.n))
+        self.rank = [0] * self.n
+
+    def find(self, x: int) -> int:
+        if self.parents[x] != x:
+            self.parents[x] = self.find(self.parents[x])
+        return self.parents[x]
+
+    def union(self, x: int, y: int) -> None:
+        rootX = self.find(x)
+        rootY = self.find(y)
+
+        if rootX == rootY:
+            return
+
+        if self.rank[rootX] < self.rank[rootY]:
+            rootX, rootY = rootY, rootX
+
+        if self.rank[rootX] == self.rank[rootY]:
+            self.rank[rootX] += 1
+
+        self.parents[rootY] = rootX
+
+class Solution:
+
+    # Logic: Disjoint Set Union (DSU) with Restriction Validation (O(Q * M * alpha(N)) Time, O(N) Space)
+    # 1. Friendships are transitive, meaning friend groups form connected components managed by a DSU.
+    # 2. A restriction `[x, y]` states that the component containing `x` and the component containing `y`
+    #    must never be merged together.
+    # 3. Processing each friend request `[u, v]`:
+    #    - Find component representatives `ru = dsu.find(u)` and `rv = dsu.find(v)`.
+    #    - If `ru == rv`, `u` and `v` are already in the same friend group -> append `True` and continue.
+    #    - Otherwise, simulate merging `ru` and `rv` by checking every restriction `[x, y]`:
+    #      - Find `rx = dsu.find(x)` and `ry = dsu.find(y)`.
+    #      - If `(rx == ru and ry == rv)` or `(rx == rv and ry == ru)`, merging `ru` and `rv` would place
+    #        `x` and `y` in the same component, violating the restriction -> mark `flag = False` and break.
+    #    - If no restrictions are violated (`flag == True`), merge `ru` and `rv` (`dsu.union(ru, rv)`) and append `True`.
+    #    - Otherwise, reject the request and append `False`.
+    #
+    # Time Complexity: O(Q * M * alpha(N)) where Q is len(requests), M is len(restrictions), and alpha is the inverse Ackermann function.
+    # Space Complexity: O(N) auxiliary space for the DSU parent and rank arrays (excluding output list).
+    #
+    # Dry run for n = 3, restrictions = [[0, 1]], requests = [[0, 2], [2, 1]]:
+    # - Request [0, 2]: ru=0, rv=2. Check restriction [0, 1] (rx=0, ry=1): no match with {0, 2}.
+    #   Union(0, 2) -> components: {0, 2}, {1}. Append True.
+    # - Request [2, 1]: ru=find(2)=0, rv=find(1)=1. Check restriction [0, 1] (rx=0, ry=1): matches {0, 1}!
+    #   Reject request. Append False.
+    # - Return: [True, False].
+
+    def friendRequests(self, n: int, restrictions: List[List[int]], requests: List[List[int]]) -> List[bool]:
+        dsu = DSU(n)
+        res = []
+        for u, v in requests:
+            ru = dsu.find(u)
+            rv = dsu.find(v)
+
+            if ru == rv:
+                res.append(True)
+                continue
+
+            flag = True
+            for x, y in restrictions:
+                rx = dsu.find(x)
+                ry = dsu.find(y)
+
+                if (rx == ru and ry == rv) or (rx == rv and ry == ru):
+                    flag = False
+                    break
+
+            if flag:
+                dsu.union(ru, rv)
+                res.append(True)
+            else:
+                res.append(False)
+
+        return res
+
+if __name__ == "__main__":
+    sol = Solution()
+
+    # Example 1: n = 3, restrictions = [[0, 1]], requests = [[0, 2], [2, 1]] -> Expected: [True, False]
+    n1, rest1, req1 = 3, [[0, 1]], [[0, 2], [2, 1]]
+    print(f"Result 1: {sol.friendRequests(n1, rest1, req1)}")
+
+    # Example 2: n = 3, restrictions = [[0, 1]], requests = [[1, 2], [0, 2]] -> Expected: [True, False]
+    n2, rest2, req2 = 3, [[0, 1]], [[1, 2], [0, 2]]
+    print(f"Result 2: {sol.friendRequests(n2, rest2, req2)}")
+
+    # Example 3: n = 5, restrictions = [[0, 1], [1, 2], [2, 3]], requests = [[0, 4], [1, 2], [3, 1], [3, 4]]
+    # Expected: [True, False, True, False]
+    n3, rest3, req3 = 5, [[0, 1], [1, 2], [2, 3]], [[0, 4], [1, 2], [3, 1], [3, 4]]
+    print(f"Result 3: {sol.friendRequests(n3, rest3, req3)}")

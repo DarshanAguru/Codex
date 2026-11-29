@@ -2941,6 +2941,20 @@
     "type": "file"
   },
   {
+    "name": "Process_restricted_friend_requests.txt",
+    "path": "dsa/Process_restricted_friend_requests.txt",
+    "size": 4197,
+    "timestamp": 1795910400000,
+    "displayDate": "29/11/2026",
+    "problemNo": 2076,
+    "topics": [
+      "Union Find",
+      "Graph"
+    ],
+    "language": "python",
+    "type": "file"
+  },
+  {
     "name": "Process_string_with_special_operations_i.txt",
     "path": "dsa/Process_string_with_special_operations_i.txt",
     "size": 2017,
