@@ -73,6 +73,21 @@
     "type": "file"
   },
   {
+    "name": "Apply_discount_every_n_orders.txt",
+    "path": "dsa/Apply_discount_every_n_orders.txt",
+    "size": 3097,
+    "timestamp": 1795996800000,
+    "displayDate": "30/11/2026",
+    "problemNo": 1357,
+    "topics": [
+      "Array",
+      "Hash Table",
+      "Design"
+    ],
+    "language": "python",
+    "type": "file"
+  },
+  {
     "name": "Apply_operations_on_array_to_maximize_sum_of_squares.txt",
     "path": "dsa/Apply_operations_on_array_to_maximize_sum_of_squares.txt",
     "size": 2776,

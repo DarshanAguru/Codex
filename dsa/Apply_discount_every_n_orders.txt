@@ -1,0 +1,66 @@
+# Date: 30/11/2026
+# Problem: https://leetcode.com/problems/apply-discount-every-n-orders/
+# Leetcode Problem No: 1357
+# Relevance: Array, Hash Table, Design
+
+from typing import List
+
+class Cashier:
+
+    # Logic: Hash Map Product Lookup & Periodic Customer Counter (O(N) Init, O(M) getBill, O(N) Space)
+    # 1. Initialization (`__init__`):
+    #    - Precompute the discount multiplier `disc_pct = (100 - discount) / 100`.
+    #    - Store `_n = n` (frequency of discount) and initialize `cust_cnt = 1`.
+    #    - Map each `product_id` to its unit `price` in `ppmap` for O(1) price lookups.
+    # 2. Billing (`getBill`):
+    #    - Compute the raw total bill by summing `amt * self.ppmap[pid]` for each `(pid, amt)` in the order.
+    #    - Check if `self.cust_cnt == self._n`:
+    #      - If true, apply the discount (`bill *= self.disc_pct`) and reset `self.cust_cnt = 1`.
+    #      - Otherwise, increment `self.cust_cnt += 1`.
+    #    - Return `float(bill)`.
+    #
+    # Time Complexity:
+    # - __init__: O(N) where N is the number of products.
+    # - getBill: O(M) where M is the number of items in the customer's order.
+    # Space Complexity: O(N) auxiliary space to store the product-to-price map.
+    #
+    # Dry run (n = 3, discount = 50, products = [1, 2, 3], prices = [100, 200, 300]):
+    # - Customer 1: getBill([1, 2], [1, 2]) -> 1*100 + 2*200 = 500.0 (cust_cnt=1 != 3 -> becomes 2)
+    # - Customer 2: getBill([3], [1]) -> 1*300 = 300.0 (cust_cnt=2 != 3 -> becomes 3)
+    # - Customer 3: getBill([1, 3], [2, 1]) -> 2*100 + 1*300 = 500 -> discounted 50% -> 250.0 (cust_cnt resets to 1)
+
+    def __init__(self, n: int, discount: int, products: List[int], prices: List[int]):
+        self.disc_pct = (100 - discount) / 100
+        self._n = n
+        self.cust_cnt = 1
+        self.ppmap = {pid: ppr for pid, ppr in zip(products, prices)}
+
+    def getBill(self, product: List[int], amount: List[int]) -> float:
+        bill = 0
+
+        for pid, amt in zip(product, amount):
+            bill += amt * self.ppmap[pid]
+
+        if self.cust_cnt == self._n:
+            bill = bill * self.disc_pct
+            self.cust_cnt = 1
+        else:
+            self.cust_cnt += 1
+
+        return float(bill)
+
+if __name__ == "__main__":
+    # Example 1 from LeetCode #1357
+    cashier = Cashier(
+        3,
+        50,
+        [1, 2, 3, 4, 5, 6, 7],
+        [100, 200, 300, 400, 300, 200, 100]
+    )
+    print(f"Bill 1: {cashier.getBill([1, 2], [1, 2])}")                  # Expected: 500.0
+    print(f"Bill 2: {cashier.getBill([3, 7], [10, 10])}")                # Expected: 4000.0
+    print(f"Bill 3: {cashier.getBill([1, 2, 3, 4, 5, 6, 7], [1] * 7)}")  # Expected: 800.0 (50% discount)
+    print(f"Bill 4: {cashier.getBill([4], [10])}")                       # Expected: 4000.0
+    print(f"Bill 5: {cashier.getBill([7, 3], [10, 10])}")                # Expected: 4000.0
+    print(f"Bill 6: {cashier.getBill([7, 5, 3, 1, 6, 4, 2], [10, 10, 10, 9, 9, 9, 7])}")  # Expected: 7350.0 (50% discount)
+    print(f"Bill 7: {cashier.getBill([2, 3, 5], [5, 3, 2])}")            # Expected: 2500.0
