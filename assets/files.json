@@ -3766,6 +3766,21 @@
     "type": "file"
   },
   {
+    "name": "Ugly_number_iii.txt",
+    "path": "dsa/Ugly_number_iii.txt",
+    "size": 2716,
+    "timestamp": 1796083200000,
+    "displayDate": "01/12/2026",
+    "problemNo": 1201,
+    "topics": [
+      "Math",
+      "Binary Search",
+      "Number Theory"
+    ],
+    "language": "python",
+    "type": "file"
+  },
+  {
     "name": "Union_of_array_with_duplicates.txt",
     "path": "dsa/Union_of_array_with_duplicates.txt",
     "size": 1513,

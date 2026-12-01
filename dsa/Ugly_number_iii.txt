@@ -1,0 +1,70 @@
+# Date: 01/12/2026
+# Problem: https://leetcode.com/problems/ugly-number-iii/
+# Leetcode Problem No: 1201
+# Relevance: Math, Binary Search, Number Theory
+
+import math
+
+class Solution:
+
+    # Logic: Binary Search + Inclusion-Exclusion Principle (O(log(MAX)) Time, O(1) Space)
+    # 1. An ugly number in this problem is a positive integer divisible by a, b, or c.
+    # 2. Monotonicity & Binary Search:
+    #    - Let `f(k)` be the count of ugly numbers <= `k`.
+    #    - Because `f(k)` is monotonically non-decreasing, we can binary search for the smallest `k`
+    #      in `[1, 2 * 10^9]` such that `f(k) >= n`.
+    # 3. Inclusion-Exclusion Principle for `f(k)`:
+    #    - Single divisibility: `k // a + k // b + k // c`
+    #    - Subtract pairwise overlaps (double-counted): `k // lcm(a, b) + k // lcm(a, c) + k // lcm(b, c)`
+    #    - Add back triple overlap (subtracted too many times): `k // lcm(a, b, c)`
+    # 4. Precompute the pairwise and triple LCMs once before the binary search loop.
+    #
+    # Time Complexity: O(log(2 * 10^9)) ~ 31 iterations of O(1) arithmetic (plus O(log(max(a,b,c))) for LCM).
+    # Space Complexity: O(1) auxiliary space.
+    #
+    # Dry run for n = 3, a = 2, b = 3, c = 5:
+    # - lcm_ab = 6, lcm_ac = 10, lcm_bc = 15, lcm_abc = 30
+    # - Suppose binary search tests k = 4:
+    #   f(4) = (4//2) + (4//3) + (4//5) - (4//6) - (4//10) - (4//15) + (4//30)
+    #        = 2 + 1 + 0 - 0 - 0 - 0 + 0 = 3 >= n (3) -> valid candidate!
+    # - Tests k = 3:
+    #   f(3) = (3//2) + (3//3) + 0 = 1 + 1 = 2 < n (3) -> too small.
+    # - Smallest valid k = 4.
+
+    def nthUglyNumber(self, n: int, a: int, b: int, c: int) -> int:
+        lcm_ab = math.lcm(a, b)
+        lcm_ac = math.lcm(a, c)
+        lcm_bc = math.lcm(b, c)
+        lcm_abc = math.lcm(lcm_ab, c)
+
+        def f(k: int) -> int:
+            a_cnt = k // a
+            b_cnt = k // b
+            c_cnt = k // c
+            ab_cnt = k // lcm_ab
+            ac_cnt = k // lcm_ac
+            bc_cnt = k // lcm_bc
+            abc_cnt = k // lcm_abc
+
+            return a_cnt + b_cnt + c_cnt - ab_cnt - bc_cnt - ac_cnt + abc_cnt
+
+        l, h = 1, 2 * 10 ** 9
+        while l < h:
+            mid = (l + h) // 2
+            if f(mid) >= n:
+                h = mid
+            else:
+                l = mid + 1
+        return l
+
+if __name__ == "__main__":
+    sol = Solution()
+
+    # Example 1: n = 3, a = 2, b = 3, c = 5 -> Expected: 4
+    print(f"Result 1: {sol.nthUglyNumber(3, 2, 3, 5)}")
+
+    # Example 2: n = 4, a = 2, b = 3, c = 4 -> Expected: 6
+    print(f"Result 2: {sol.nthUglyNumber(4, 2, 3, 4)}")
+
+    # Example 3: n = 5, a = 2, b = 11, c = 13 -> Expected: 10
+    print(f"Result 3: {sol.nthUglyNumber(5, 2, 11, 13)}")
