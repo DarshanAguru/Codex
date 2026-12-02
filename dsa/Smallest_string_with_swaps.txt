@@ -1,0 +1,99 @@
+# Date: 02/12/2026
+# Problem: https://leetcode.com/problems/smallest-string-with-swaps/
+# Leetcode Problem No: 1202
+# Relevance: Hash Table, String, Depth-First Search, Breadth-First Search, Union Find, Sorting
+
+from collections import defaultdict
+from typing import List
+
+class DSU:
+    def __init__(self, n: int):
+        self.n = n
+        self.parents = list(range(n))
+        self.rank = [1] * n
+
+    def find(self, x: int) -> int:
+        if x == self.parents[x]:
+            return x
+        self.parents[x] = self.find(self.parents[x])
+        return self.parents[x]
+
+    def union(self, x: int, y: int) -> None:
+        px, py = self.find(x), self.find(y)
+        if px == py:
+            return
+
+        if self.rank[px] > self.rank[py]:
+            px, py = py, px
+
+        self.parents[px] = py
+        if self.rank[px] == self.rank[py]:
+            self.rank[py] += 1
+
+class Solution:
+
+    # Logic: Disjoint Set Union (DSU) + Per-Component Sorting (O(N log N + E * alpha(N)) Time, O(N) Space)
+    # 1. Swapping is transitive: if index `a` can swap with `b` and `b` with `c`, characters among `{a, b, c}`
+    #    can be arbitrarily rearranged into any permutation.
+    # 2. Connected Components via DSU:
+    #    - Union every pair `(x, y)` in `pairs` to group swappable indices into connected components.
+    # 3. Component Character Grouping & Sorting:
+    #    - Group characters `s[i]` by their component representative `dsu.find(i)` in `graph`.
+    #    - Sort each component's character list in descending order (`reverse=True`) so the lexicographically
+    #      smallest characters sit at the end of the list, allowing O(1) `.pop()` retrieval.
+    # 4. Reconstruction:
+    #    - Iterate `i` from `0` to `n - 1`, popping the smallest remaining character from `graph[dsu.find(i)]`
+    #      and appending it to `res`.
+    #    - Return `"".join(res)`.
+    #
+    # Time Complexity: O(E * alpha(N) + N log N) where N = len(s) and E = len(pairs).
+    # Space Complexity: O(N) auxiliary space for DSU arrays and component character lists.
+    #
+    # Dry run for s = "dcab", pairs = [[0, 3], [1, 2]]:
+    # - Unions: {0, 3} and {1, 2}
+    # - Group characters by root:
+    #   - Component {0, 3}: ['d', 'b'] -> sorted reverse: ['d', 'b']
+    #   - Component {1, 2}: ['c', 'a'] -> sorted reverse: ['c', 'a']
+    # - Reconstruct:
+    #   - i = 0 (comp {0, 3}): pop 'b' -> res = ['b']
+    #   - i = 1 (comp {1, 2}): pop 'a' -> res = ['b', 'a']
+    #   - i = 2 (comp {1, 2}): pop 'c' -> res = ['b', 'a', 'c']
+    #   - i = 3 (comp {0, 3}): pop 'd' -> res = ['b', 'a', 'c', 'd']
+    # - Return: "bacd".
+
+    def smallestStringWithSwaps(self, s: str, pairs: List[List[int]]) -> str:
+        n = len(s)
+        dsu = DSU(n)
+
+        for x, y in pairs:
+            dsu.union(x, y)
+
+        graph = defaultdict(list)
+
+        for i in range(n):
+            px = dsu.find(i)
+            graph[px].append(s[i])
+
+        for px in graph:
+            graph[px].sort(reverse=True)
+
+        res = []
+        for i in range(n):
+            res.append(graph[dsu.find(i)].pop())
+
+        return "".join(res)
+
+if __name__ == "__main__":
+    sol = Solution()
+
+    # Example 1: s = "dcab", pairs = [[0, 3], [1, 2]] -> Expected: "bacd"
+    s1, p1 = "dcab", [[0, 3], [1, 2]]
+    print(f"Result 1: '{sol.smallestStringWithSwaps(s1, p1)}'")
+
+    # Example 2: s = "dcab", pairs = [[0, 3], [1, 2], [0, 2]] -> Expected: "abcd"
+    s2, p2 = "dcab", [[0, 3], [1, 2], [0, 2]]
+    print(f"Result 2: '{sol.smallestStringWithSwaps(s2, p2)}'")
+
+    # Example 3: s = "cba", pairs = [[0, 1], [1, 2]] -> Expected: "abc"
+    s3, p3 = "cba", [[0, 1], [1, 2]]
+    print(f"Result 3: '{sol.smallestStringWithSwaps(s3, p3)}'")

@@ -3422,6 +3422,24 @@
     "type": "file"
   },
   {
+    "name": "Smallest_string_with_swaps.txt",
+    "path": "dsa/Smallest_string_with_swaps.txt",
+    "size": 3701,
+    "timestamp": 1796169600000,
+    "displayDate": "02/12/2026",
+    "problemNo": 1202,
+    "topics": [
+      "Hash Table",
+      "String",
+      "Depth-First Search",
+      "Breadth-First Search",
+      "Union Find",
+      "Sorting"
+    ],
+    "language": "python",
+    "type": "file"
+  },
+  {
     "name": "Smallest_subtree_with_all_the_deepest_nodes.txt",
     "path": "dsa/Smallest_subtree_with_all_the_deepest_nodes.txt",
     "size": 3548,
