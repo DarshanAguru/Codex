@@ -2307,6 +2307,20 @@
     "type": "file"
   },
   {
+    "name": "Minimum_average_difference.txt",
+    "path": "dsa/Minimum_average_difference.txt",
+    "size": 2653,
+    "timestamp": 1796688000000,
+    "displayDate": "08/12/2026",
+    "problemNo": 2256,
+    "topics": [
+      "Array",
+      "Prefix Sum"
+    ],
+    "language": "python",
+    "type": "file"
+  },
+  {
     "name": "Minimum_changes_to_make_alternating_binary_string.txt",
     "path": "dsa/Minimum_changes_to_make_alternating_binary_string.txt",
     "size": 1811,
