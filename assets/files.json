@@ -2025,6 +2025,22 @@
     "type": "file"
   },
   {
+    "name": "Maximum_product_of_three_elements_after_one_replacement.txt",
+    "path": "dsa/Maximum_product_of_three_elements_after_one_replacement.txt",
+    "size": 2490,
+    "timestamp": 1797033600000,
+    "displayDate": "12/12/2026",
+    "problemNo": 3732,
+    "topics": [
+      "Array",
+      "Math",
+      "Greedy",
+      "Sorting"
+    ],
+    "language": "python",
+    "type": "file"
+  },
+  {
     "name": "Maximum_subarray_with_equal_products.txt",
     "path": "dsa/Maximum_subarray_with_equal_products.txt",
     "size": 2437,
