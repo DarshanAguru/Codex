@@ -3145,6 +3145,19 @@
     "type": "file"
   },
   {
+    "name": "Replace_all_digits_with_characters.txt",
+    "path": "dsa/Replace_all_digits_with_characters.txt",
+    "size": 2103,
+    "timestamp": 1797120000000,
+    "displayDate": "13/12/2026",
+    "problemNo": 1844,
+    "topics": [
+      "String"
+    ],
+    "language": "python",
+    "type": "file"
+  },
+  {
     "name": "Reverse_substrings_between_each_pair_of_parentheses.txt",
     "path": "dsa/Reverse_substrings_between_each_pair_of_parentheses.txt",
     "size": 2605,
