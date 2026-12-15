@@ -1057,6 +1057,22 @@
     "type": "file"
   },
   {
+    "name": "Find_all_groups_of_farmland.txt",
+    "path": "dsa/Find_all_groups_of_farmland.txt",
+    "size": 3237,
+    "timestamp": 1797292800000,
+    "displayDate": "15/12/2026",
+    "problemNo": 1992,
+    "topics": [
+      "Array",
+      "Depth-First Search",
+      "Breadth-First Search",
+      "Matrix"
+    ],
+    "language": "python",
+    "type": "file"
+  },
+  {
     "name": "Find_all_numbers_disappeared_in_an_array.txt",
     "path": "dsa/Find_all_numbers_disappeared_in_an_array.txt",
     "size": 1879,

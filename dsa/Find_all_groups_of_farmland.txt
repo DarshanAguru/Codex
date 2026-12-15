@@ -1,0 +1,86 @@
+# Date: 15/12/2026
+# Problem: https://leetcode.com/problems/find-all-groups-of-farmland/
+# Leetcode Problem No: 1992
+# Relevance: Array, Depth-First Search, Breadth-First Search, Matrix
+
+from typing import List
+
+class Solution:
+
+    # Logic: Connected Component DFS Bounding-Box Tracking (O(M * N) Time, O(M * N) Space)
+    # 1. We are given an M x N binary matrix `land` where `1` represents farmland and `0` represents forested land.
+    #    Each group of farmland forms a disjoint rectangle separated from all other groups.
+    # 2. Traversal & Bounding Box:
+    #    - Scan through each cell `(i, j)` of the grid.
+    #    - Whenever an unvisited farmland cell (`land[i][j] == 1` and `(i, j) not in seen`) is discovered:
+    #      - Initialize a bounding box `rect = [i, j, i, j]` representing `[r1, c1, r2, c2]`.
+    #      - Run DFS `helper(i, j, rect)` to visit all connected farmland cells in the component:
+    #        - Mark `(x, y)` as visited in `seen`.
+    #        - Update top-left bounds (`min`) and bottom-right bounds (`max`) of `rect`.
+    #        - Recurse in all 4 cardinal directions.
+    #      - Append `rect` to `res`.
+    # 3. Return `res`.
+    #
+    # Time Complexity: O(M * N) where M and N are the dimensions of `land`, as each cell is visited at most once.
+    # Space Complexity: O(M * N) auxiliary space for the `seen` set and DFS recursion stack.
+    #
+    # Dry run for land = [[1, 0, 0], [0, 1, 1], [0, 1, 1]]:
+    # - (0, 0) == 1: rect = [0, 0, 0, 0], no adjacent 1s -> res.append([0, 0, 0, 0])
+    # - (1, 1) == 1: rect = [1, 1, 1, 1], DFS visits (1, 2), (2, 1), (2, 2):
+    #   updates rect to [1, 1, 2, 2] -> res.append([1, 1, 2, 2])
+    # - Return: [[0, 0, 0, 0], [1, 1, 2, 2]].
+
+    def findFarmland(self, land: List[List[int]]) -> List[List[int]]:
+        m, n = len(land), len(land[0])
+        seen = set()
+
+        def helper(x: int, y: int, rect: List[int]) -> None:
+            if (x < 0 or x >= m
+                    or y < 0 or y >= n
+                    or (x, y) in seen
+                    or land[x][y] == 0):
+                return
+
+            seen.add((x, y))
+
+            rect[0] = min(rect[0], x)
+            rect[1] = min(rect[1], y)
+            rect[2] = max(rect[2], x)
+            rect[3] = max(rect[3], y)
+
+            for dx, dy in [(0, 1), (1, 0), (0, -1), (-1, 0)]:
+                nx = x + dx
+                ny = y + dy
+                helper(nx, ny, rect)
+
+        res = []
+        for i in range(m):
+            for j in range(n):
+                if land[i][j] == 1 and (i, j) not in seen:
+                    rect = [i, j, i, j]
+                    helper(i, j, rect)
+                    res.append(rect)
+
+        return res
+
+if __name__ == "__main__":
+    sol = Solution()
+
+    # Example 1: 3x3 grid -> Expected: [[0, 0, 0, 0], [1, 1, 2, 2]]
+    land1 = [
+        [1, 0, 0],
+        [0, 1, 1],
+        [0, 1, 1]
+    ]
+    print(f"Result for Land 1: {sol.findFarmland(land1)}")
+
+    # Example 2: 2x2 grid -> Expected: [[0, 0, 1, 1]]
+    land2 = [
+        [1, 1],
+        [1, 1]
+    ]
+    print(f"Result for Land 2: {sol.findFarmland(land2)}")
+
+    # Example 3: 1x1 grid -> Expected: []
+    land3 = [[0]]
+    print(f"Result for Land 3: {sol.findFarmland(land3)}")
