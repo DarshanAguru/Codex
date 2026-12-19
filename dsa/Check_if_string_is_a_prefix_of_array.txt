@@ -1,0 +1,56 @@
+# Date: 19/12/2026
+# Problem: https://leetcode.com/problems/check-if-string-is-a-prefix-of-array/
+# Leetcode Problem No: 1961
+# Relevance: Array, Two Pointers, String
+
+from typing import List
+
+class Solution:
+
+    # Logic: Pointer-Based Character Matching (O(N) Time, O(1) Space)
+    # 1. We want to check if `s` equals the concatenation of the first `k` strings in `words`
+    #    for some `k >= 1` (without allocating extra concatenated strings).
+    # 2. Maintain a pointer `left = 0` tracking the current index in `s`:
+    #    - For each word `w` in `words`:
+    #      - For each character `c` in `w`:
+    #        - If `left < n` and `c == s[left]`, advance `left += 1`.
+    #        - Otherwise (either mismatch or `w` extends past the end of `s`), return `False`.
+    #      - After finishing the entire word `w`, if `left == n`, `s` matched an exact prefix
+    #        of whole words -> return `True`.
+    # 3. If all words are exhausted and `left < n`, return `False`.
+    #
+    # Time Complexity: O(N) where N is the length of `s`, comparing each character of `s` at most once.
+    # Space Complexity: O(1) auxiliary space (no string concatenation).
+    #
+    # Dry run for s = "iloveleetcode", words = ["i", "love", "leetcode", "apples"]:
+    # - w = "i": 'i' matches s[0] -> left = 1 (!= 13)
+    # - w = "love": 'l','o','v','e' match s[1..4] -> left = 5 (!= 13)
+    # - w = "leetcode": matches s[5..12] -> left = 13 (== n) -> returns True.
+
+    def isPrefixString(self, s: str, words: List[str]) -> bool:
+        n = len(s)
+        left = 0
+        for w in words:
+            for c in w:
+                if left < n and c == s[left]:
+                    left += 1
+                else:
+                    return False
+            if left == n:
+                return True
+        return False
+
+if __name__ == "__main__":
+    sol = Solution()
+
+    # Example 1: s = "iloveleetcode", words = ["i", "love", "leetcode", "apples"] -> Expected: True
+    s1, w1 = "iloveleetcode", ["i", "love", "leetcode", "apples"]
+    print(f"Result 1: {sol.isPrefixString(s1, w1)}")
+
+    # Example 2: s = "iloveleetcode", words = ["apples", "i", "love", "leetcode"] -> Expected: False
+    s2, w2 = "iloveleetcode", ["apples", "i", "love", "leetcode"]
+    print(f"Result 2: {sol.isPrefixString(s2, w2)}")
+
+    # Example 3: s = "a", words = ["aa", "aaaa", "banana"] -> Expected: False
+    s3, w3 = "a", ["aa", "aaaa", "banana"]
+    print(f"Result 3: {sol.isPrefixString(s3, w3)}")

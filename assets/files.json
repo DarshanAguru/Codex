@@ -391,6 +391,21 @@
     "type": "file"
   },
   {
+    "name": "Check_if_string_is_a_prefix_of_array.txt",
+    "path": "dsa/Check_if_string_is_a_prefix_of_array.txt",
+    "size": 2476,
+    "timestamp": 1797638400000,
+    "displayDate": "19/12/2026",
+    "problemNo": 1961,
+    "topics": [
+      "Array",
+      "Two Pointers",
+      "String"
+    ],
+    "language": "python",
+    "type": "file"
+  },
+  {
     "name": "Check_if_strings_can_be_made_equal_with_operations_i.txt",
     "path": "dsa/Check_if_strings_can_be_made_equal_with_operations_i.txt",
     "size": 1472,
