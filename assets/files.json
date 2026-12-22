@@ -2456,6 +2456,23 @@
     "type": "file"
   },
   {
+    "name": "Minimum_deletions_for_at_most_k_distinct_characters.txt",
+    "path": "dsa/Minimum_deletions_for_at_most_k_distinct_characters.txt",
+    "size": 2205,
+    "timestamp": 1797897600000,
+    "displayDate": "22/12/2026",
+    "problemNo": 3545,
+    "topics": [
+      "Hash Table",
+      "String",
+      "Greedy",
+      "Sorting",
+      "Counting"
+    ],
+    "language": "python",
+    "type": "file"
+  },
+  {
     "name": "Minimum_deletions_to_make_string_balanced.txt",
     "path": "dsa/Minimum_deletions_to_make_string_balanced.txt",
     "size": 1752,

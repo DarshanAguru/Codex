@@ -1,0 +1,53 @@
+# Date: 22/12/2026
+# Problem: https://leetcode.com/problems/minimum-deletions-for-at-most-k-distinct-characters/
+# Leetcode Problem No: 3545
+# Relevance: Hash Table, String, Greedy, Sorting, Counting
+
+from collections import Counter
+
+class Solution:
+
+    # Logic: Greedy Frequency Sorting (O(N) Time, O(1) Space)
+    # 1. We want to delete the minimum number of characters from `s` so that at most `k` distinct characters remain.
+    # 2. Greedy Strategy:
+    #    - To minimize total deletions, we should preserve the `k` most frequent characters and completely
+    #      remove all occurrences of the remaining `len(freq) - k` least frequent characters.
+    # 3. Algorithm:
+    #    - Count character frequencies using `Counter(s)`.
+    #    - Sort `(char, count)` pairs in ascending order of frequency.
+    #    - Compute `diff = len(freq) - k`.
+    #    - If `diff <= 0`, `s` already has at most `k` distinct characters -> return `0`.
+    #    - Otherwise, return the sum of frequencies of the `diff` least frequent characters (`lst[:diff]`).
+    #
+    # Time Complexity: O(N + U log U) where N = len(s) and U <= 26 is the number of distinct characters -> O(N).
+    # Space Complexity: O(U) <= O(26) = O(1) auxiliary space for the frequency map and sorted list.
+    #
+    # Dry run for s = "aabbcc", k = 2:
+    # - freq = {'a': 2, 'b': 2, 'c': 2}
+    # - lst = [('a', 2), ('b', 2), ('c', 2)]
+    # - diff = 3 - 2 = 1 > 0
+    # - Sum of lst[:1] = 2 -> return 2.
+
+    def minDeletion(self, s: str, k: int) -> int:
+        freq = Counter(s)
+        lst = list(freq.items())
+        lst.sort(key=lambda x: x[-1])
+        diff = len(freq) - k
+        if diff <= 0:
+            return 0
+        return sum([v for _, v in lst[:diff]])
+
+if __name__ == "__main__":
+    sol = Solution()
+
+    # Example 1: s = "abc", k = 2 -> Expected: 1
+    s1, k1 = "abc", 2
+    print(f"Result for '{s1}', k={k1}: {sol.minDeletion(s1, k1)}")
+
+    # Example 2: s = "aabb", k = 2 -> Expected: 0
+    s2, k2 = "aabb", 2
+    print(f"Result for '{s2}', k={k2}: {sol.minDeletion(s2, k2)}")
+
+    # Example 3: s = "yyyzz", k = 1 -> Expected: 2
+    s3, k3 = "yyyzz", 1
+    print(f"Result for '{s3}', k={k3}: {sol.minDeletion(s3, k3)}")
