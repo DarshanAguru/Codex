@@ -257,12 +257,109 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // ============================================================
+    // Client-Side Routing (/problems, /summaries, /cheatsheet)
+    // ============================================================
+    const MODE_TO_PATH = {
+        CODE: "/problems",
+        SUMMARY: "/summaries",
+        CHEATSHEET: "/cheatsheet"
+    };
+
+    const PATH_TO_MODE = {
+        problems: "CODE",
+        summaries: "SUMMARY",
+        cheatsheet: "CHEATSHEET"
+    };
+
+    function itemToSlug(item) {
+        if (!item) return "";
+        if (item.id) return item.id;
+        return item.name.replace(/\.(txt|java|cpp|py|md)$/i, "");
+    }
+
+    function parseCurrentRoute() {
+        const clean = window.location.pathname.replace(/\/+$/, "") || "/";
+        const parts = clean.split("/").filter(Boolean);
+        if (parts.length === 0) return { mode: "CODE", slug: null, isRoot: true };
+        const section = parts[0].toLowerCase();
+        const mode = PATH_TO_MODE[section];
+        if (!mode) return { mode: "CODE", slug: null, isRoot: true };
+        const slug = parts[1] ? decodeURIComponent(parts.slice(1).join("/")) : null;
+        return { mode, slug, isRoot: false };
+    }
+
+    function buildRoutePath(mode, item = null) {
+        const base = MODE_TO_PATH[mode] || "/problems";
+        if (!item) return base;
+        return `${base}/${encodeURIComponent(itemToSlug(item))}`;
+    }
+
+    function updateDocumentTitle(mode, item = null) {
+        const modeLabel = mode === "CODE" ? "Problems" : mode === "SUMMARY" ? "Summaries" : "Cheatsheet";
+        if (item) {
+            document.title = `${item.DisplayName} — ${modeLabel} | Codex`;
+        } else {
+            document.title = `${modeLabel} | Codex`;
+        }
+    }
+
+    function pushRoute(mode, item = null, replace = false) {
+        const nextPath = buildRoutePath(mode, item);
+        const targetUrl = nextPath + window.location.search;
+        if (window.location.pathname + window.location.search !== targetUrl) {
+            if (replace) window.history.replaceState({ mode, slug: item ? itemToSlug(item) : null }, "", targetUrl);
+            else window.history.pushState({ mode, slug: item ? itemToSlug(item) : null }, "", targetUrl);
+        }
+        updateDocumentTitle(mode, item);
+    }
+
+    function findItemBySlug(mode, slug) {
+        if (!slug) return null;
+        const lower = slug.toLowerCase();
+        const list = mode === "CODE" ? state.allFiles
+            : mode === "SUMMARY" ? state.summaries
+            : state.cheatsheets;
+        return list.find(item =>
+            itemToSlug(item).toLowerCase() === lower ||
+            item.name.toLowerCase() === lower ||
+            (item.id && item.id.toLowerCase() === lower)
+        ) || null;
+    }
+
+    async function applyRoute(route, fromPopState = false) {
+        const { mode, slug, isRoot } = route;
+        switchMode(mode, { updateUrl: false, autoOpenFirst: false });
+
+        if (slug) {
+            const found = findItemBySlug(mode, slug);
+            if (found) {
+                await loadItem(found, { updateUrl: false });
+                updateDocumentTitle(mode, found);
+                return;
+            }
+        }
+
+        if (mode === "CHEATSHEET" && state.filteredCheatsheets.length > 0) {
+            const first = state.filteredCheatsheets[0];
+            await loadItem(first, { updateUrl: !fromPopState, replaceUrl: true });
+            return;
+        }
+
+        if (!isRoot && !fromPopState) {
+            updateDocumentTitle(mode, null);
+        }
+    }
+
+    // ============================================================
     // Init
     // ============================================================
     initTheme();
     setupEventListeners();
     updateStatus(navigator.onLine);
-    Promise.all([loadFiles(), loadSummaries(), loadCheatsheets()]);
+    Promise.all([loadFiles(), loadSummaries(), loadCheatsheets()]).then(() => {
+        const initialRoute = parseCurrentRoute();
+        applyRoute(initialRoute, true);
+    });
 
     function initTheme() {
         const saved = localStorage.getItem(STORAGE.theme) || "dark";
@@ -288,9 +385,10 @@ document.addEventListener("DOMContentLoaded", () => {
     // ============================================================
     // Data Loading
     // ============================================================
-    async function fetchJsonWithCache(url, cacheKey) {
+    async function fetchJsonWithCache(url, cacheKey, forceReload = false) {
         try {
-            const res = await fetch(`${url}?t=${Date.now()}`);
+            const opts = forceReload ? { cache: "reload" } : {};
+            const res = await fetch(url, opts);
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
             Cache.save(cacheKey, { timestamp: Date.now(), data });
@@ -306,10 +404,10 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    async function loadFiles() {
+    async function loadFiles(forceReload = false) {
         el.sidebarLoading.classList.remove("hidden");
         try {
-            const files = await fetchJsonWithCache("./assets/files.json", STORAGE.filesCache);
+            const files = await fetchJsonWithCache("/assets/files.json", STORAGE.filesCache, forceReload);
             state.allFiles = files
                 .filter(item => item.type === "file" && /\.(txt|java|cpp|py)$/.test(item.name))
                 .map(item => ({
@@ -342,9 +440,9 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    async function loadSummaries() {
+    async function loadSummaries(forceReload = false) {
         try {
-            const data = await fetchJsonWithCache("./assets/summaries.json", STORAGE.summariesCache);
+            const data = await fetchJsonWithCache("/assets/summaries.json", STORAGE.summariesCache, forceReload);
             state.summaries = data.map(item => ({
                 ...item,
                 DisplayName: formatDisplayName(item.name),
@@ -358,9 +456,9 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    async function loadCheatsheets() {
+    async function loadCheatsheets(forceReload = false) {
         try {
-            const data = await fetchJsonWithCache("./assets/cheatsheet.json", STORAGE.cheatsheetCache);
+            const data = await fetchJsonWithCache("/assets/cheatsheet.json", STORAGE.cheatsheetCache, forceReload);
             state.cheatsheets = data.map(item => ({
                 ...item,
                 DisplayName: item.title,
@@ -758,8 +856,9 @@ document.addEventListener("DOMContentLoaded", () => {
     // ============================================================
     // Mode Switching
     // ============================================================
-    function switchMode(mode) {
-        if (state.currentMode === mode) return;
+    function switchMode(mode, options = {}) {
+        const { updateUrl = true, autoOpenFirst = true } = options;
+        if (state.currentMode === mode && !options.force) return;
         state.currentMode = mode;
         state.currentFile = null;
 
@@ -799,20 +898,26 @@ document.addEventListener("DOMContentLoaded", () => {
 
         applyFiltersAndRender();
 
+        if (updateUrl) pushRoute(mode, null);
+
         // Auto-open first cheatsheet module for instant zero-click revision
-        if (mode === "CHEATSHEET" && state.filteredCheatsheets.length > 0) {
-            loadItem(state.filteredCheatsheets[0]);
+        if (autoOpenFirst && mode === "CHEATSHEET" && state.filteredCheatsheets.length > 0) {
+            loadItem(state.filteredCheatsheets[0], { updateUrl, replaceUrl: true });
         }
     }
 
     // ============================================================
     // Loading Content
     // ============================================================
-    async function loadItem(item) {
+    async function loadItem(item, options = {}) {
+        const { updateUrl = true, replaceUrl = false } = options;
         state.currentFile = item.name;
         highlightActiveSidebarItem();
         el.emptyState.classList.add("hidden");
         el.codeContainer.scrollTop = 0;
+
+        if (updateUrl) pushRoute(state.currentMode, item, replaceUrl);
+        else updateDocumentTitle(state.currentMode, item);
 
         if (state.currentMode === "CODE") {
             await loadProblem(item);
@@ -882,7 +987,7 @@ document.addEventListener("DOMContentLoaded", () => {
         } else {
             el.codeContent.textContent = "Loading...";
             try {
-                const res = await fetch(`./dsa/${item.name}`);
+                const res = await fetch(`/dsa/${item.name}`);
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 content = await res.text();
                 Cache.save(cacheKey, { timestamp: item.timestamp, content });
@@ -993,7 +1098,7 @@ document.addEventListener("DOMContentLoaded", () => {
         } else {
             el.markdownContent.innerHTML = `<div class="py-12 text-center font-mono text-xs text-[var(--text-muted)]">Loading...</div>`;
             try {
-                const res = await fetch(`./${folder}/${item.name}`);
+                const res = await fetch(`/${folder}/${item.name}`);
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 rawMd = await res.text();
                 Cache.save(cacheKey, { timestamp: item.timestamp || Date.now(), content: rawMd });
@@ -1247,7 +1352,7 @@ document.addEventListener("DOMContentLoaded", () => {
         el.themeToggle.addEventListener("click", () => {
             applyTheme(document.documentElement.classList.contains("light") ? "dark" : "light");
         });
-        el.refreshBtn.addEventListener("click", () => Promise.all([loadFiles(), loadSummaries(), loadCheatsheets()]));
+        el.refreshBtn.addEventListener("click", () => Promise.all([loadFiles(true), loadSummaries(true), loadCheatsheets(true)]));
         el.randomBtn.addEventListener("click", pickRandomProblem);
         el.welcomeRandom.addEventListener("click", pickRandomProblem);
         el.welcomeCheatsheet.addEventListener("click", () => switchMode("CHEATSHEET"));
@@ -1420,6 +1525,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 syncRevisionButtons();
                 if (state.showNotes) el.notesTextarea.focus();
             }
+        });
+
+        window.addEventListener("popstate", () => {
+            applyRoute(parseCurrentRoute(), true);
         });
 
         window.addEventListener("online", () => updateStatus(true));
