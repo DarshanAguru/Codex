@@ -1,50 +1,44 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "outputDirectory": ".",
-  "rewrites": [
-    { "source": "/problems", "destination": "/index.html" },
-    { "source": "/problems/:path*", "destination": "/index.html" },
-    { "source": "/summaries", "destination": "/index.html" },
-    { "source": "/summaries/:path*", "destination": "/index.html" },
-    { "source": "/cheatsheet", "destination": "/index.html" },
-    { "source": "/cheatsheet/:path*", "destination": "/index.html" }
-  ],
-  "headers": [
+  "routes": [
     {
-      "source": "/assets/(.*)\\.json",
-      "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=60, stale-while-revalidate=3600" }
-      ]
+      "src": "^/assets/.*\\.json$",
+      "headers": {
+        "Cache-Control": "public, max-age=60, stale-while-revalidate=3600"
+      },
+      "continue": true
     },
     {
-      "source": "/assets/(.*)",
-      "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=3600, stale-while-revalidate=86400" }
-      ]
+      "src": "^/assets/(.*)$",
+      "headers": {
+        "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400"
+      },
+      "continue": true
     },
     {
-      "source": "/dsa/(.*)",
-      "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
-      ]
+      "src": "^/(dsa|Summaries|cheatsheet)/.+\\.(txt|java|cpp|py|md)$",
+      "headers": {
+        "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800"
+      },
+      "continue": true
     },
     {
-      "source": "/Summaries/(.*)",
-      "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
-      ]
+      "src": "^/(problems|problem|summaries|summary|cheatsheet|cheetsheet|cheetshet)/?$",
+      "dest": "/index.html",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      }
     },
     {
-      "source": "/cheatsheet/(.*)",
-      "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
-      ]
+      "handle": "filesystem"
     },
     {
-      "source": "/index.html",
-      "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
-      ]
+      "src": "^/(problems|problem|summaries|summary|cheatsheet|cheetsheet|cheetshet)/.+$",
+      "dest": "/index.html",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      }
     }
   ]
 }

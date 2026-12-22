@@ -266,9 +266,13 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     const PATH_TO_MODE = {
+        problem: "CODE",
         problems: "CODE",
+        summary: "SUMMARY",
         summaries: "SUMMARY",
-        cheatsheet: "CHEATSHEET"
+        cheatsheet: "CHEATSHEET",
+        cheetsheet: "CHEATSHEET",
+        cheetshet: "CHEATSHEET"
     };
 
     function itemToSlug(item) {
