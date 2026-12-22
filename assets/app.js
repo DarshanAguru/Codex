@@ -7,6 +7,18 @@ document.addEventListener("DOMContentLoaded", () => {
         cheatsheetCache: "codex_cheatsheet_index"
     };
 
+    const Cache = {
+        save(key, data) {
+            try { localStorage.setItem(key, JSON.stringify(data)); } catch (e) {}
+        },
+        get(key) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) { return null; }
+        }
+    };
+
     const state = {
         currentMode: "CODE", // 'CODE' | 'SUMMARY' | 'CHEATSHEET'
         allFiles: [],
@@ -166,18 +178,6 @@ document.addEventListener("DOMContentLoaded", () => {
             t = setTimeout(() => fn(...args), wait);
         };
     }
-
-    const Cache = {
-        save(key, data) {
-            try { localStorage.setItem(key, JSON.stringify(data)); } catch (e) {}
-        },
-        get(key) {
-            try {
-                const raw = localStorage.getItem(key);
-                return raw ? JSON.parse(raw) : null;
-            } catch (e) { return null; }
-        }
-    };
 
     function loadRevisionStore() {
         const raw = Cache.get(STORAGE.revision);
