@@ -1,95 +1,348 @@
 @import "tailwindcss";
 
-:root {
-    /* Default is DARK */
-    --color-dark-900: #0f0f10;
-    --color-dark-800: #18181b;
-    --color-dark-700: #27272a;
-    --color-dark-600: #3f3f46;
-    --color-text-base: #d1d5db;
-    /* gray-300 */
-    --color-text-muted: #6b7280;
-    /* gray-500 */
+@custom-variant dark (&:where(.dark, .dark *));
 
-    --color-brand-500: #6366f1;
-    --color-brand-600: #4f46e5;
+/* ============================================================
+   Editorial Design Tokens — Matched to MyPortfolio (Warm Ivory / Deep Charcoal)
+   ============================================================ */
+:root {
+    /* Default: Dark Mode — Deep Charcoal & Warm Off-White */
+    --bg: #131417;
+    --bg-elevated: #17191d;
+    --card: #1a1c20;
+    --card-hover: #21242a;
+    --secondary: #23262c;
+    --tertiary: #2c2f37;
+    --border: rgba(237, 233, 226, 0.11);
+    --border-strong: rgba(237, 233, 226, 0.2);
+    --border-accent: rgba(220, 121, 86, 0.45);
+    --text: #ede9e2;
+    --text-secondary: #d2cbc0;
+    --text-muted: #9e9589;
+    --text-subtle: #6f6960;
+    --primary: #dc7956;
+    --primary-hover: #e58867;
+    --primary-foreground: #131417;
+    --primary-soft: rgba(220, 121, 86, 0.14);
+    --primary-glow: rgba(220, 121, 86, 0.22);
+    --code-bg: #111215;
+    --code-gutter: #16181c;
+    --header-bg: rgba(19, 20, 23, 0.88);
+    --sidebar-bg: #15171b;
+    --backdrop: rgba(10, 11, 13, 0.65);
+
+    /* Semantic Revision Status */
+    --status-revised: #34d399;
+    --status-revised-soft: rgba(52, 211, 153, 0.12);
+    --status-revised-border: rgba(52, 211, 153, 0.3);
+    --status-review: #f59e0b;
+    --status-review-soft: rgba(245, 158, 11, 0.13);
+    --status-review-border: rgba(245, 158, 11, 0.32);
+    --status-star: #e5b869;
+    --status-star-soft: rgba(229, 184, 105, 0.14);
+    --lang-java: #e0916c;
+    --lang-python: #7ab8d9;
 }
 
-:root.light {
-    /* Light Mode Overrides */
-    --color-dark-900: #ffffff;
-    /* Main BG */
-    --color-dark-800: #f3f4f6;
-    /* Sidebar BG */
-    --color-dark-700: #e5e7eb;
-    /* Borders */
-    --color-dark-600: #d1d5db;
-    /* Input Borders */
-    --color-text-base: #374151;
-    /* gray-700 */
-    --color-text-muted: #6b7280;
-    /* gray-500 */
+html.light {
+    /* Light Mode — Warm Ivory & Charcoal */
+    --bg: #f9f7f2;
+    --bg-elevated: #f5f2eb;
+    --card: #f3efe7;
+    --card-hover: #ebe5da;
+    --secondary: #ebe6dc;
+    --tertiary: #e2dcd0;
+    --border: rgba(24, 24, 27, 0.11);
+    --border-strong: rgba(24, 24, 27, 0.22);
+    --border-accent: rgba(166, 75, 46, 0.42);
+    --text: #18181b;
+    --text-secondary: #34343a;
+    --text-muted: #5c5b63;
+    --text-subtle: #88868f;
+    --primary: #a64b2e;
+    --primary-hover: #8f3f26;
+    --primary-foreground: #f9f7f2;
+    --primary-soft: rgba(166, 75, 46, 0.1);
+    --primary-glow: rgba(166, 75, 46, 0.16);
+    --code-bg: #f2eee6;
+    --code-gutter: #ebe6dc;
+    --header-bg: rgba(249, 247, 242, 0.9);
+    --sidebar-bg: #f4f0e8;
+    --backdrop: rgba(24, 24, 27, 0.38);
+
+    --status-revised: #0f766e;
+    --status-revised-soft: rgba(15, 118, 110, 0.1);
+    --status-revised-border: rgba(15, 118, 110, 0.28);
+    --status-review: #b45309;
+    --status-review-soft: rgba(180, 83, 9, 0.1);
+    --status-review-border: rgba(180, 83, 9, 0.28);
+    --status-star: #a16207;
+    --status-star-soft: rgba(161, 98, 7, 0.11);
+    --lang-java: #a64b2e;
+    --lang-python: #256384;
 }
 
 @theme {
-    --font-sans: 'Inter', 'sans-serif';
-    --font-mono: 'Fira Code', 'monospace';
+    --font-serif: 'Instrument Serif', Georgia, serif;
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-    --color-dark-900: var(--color-dark-900);
-    --color-dark-800: var(--color-dark-800);
-    --color-dark-700: var(--color-dark-700);
-    --color-dark-600: var(--color-dark-600);
-    /* Mapped standard text colors to variables for broader impact if used */
-    --color-gray-300: var(--color-text-base);
-    --color-gray-500: var(--color-text-muted);
+    --color-bg: var(--bg);
+    --color-card: var(--card);
+    --color-secondary: var(--secondary);
+    --color-tertiary: var(--tertiary);
+    --color-border: var(--border);
+    --color-ink: var(--text);
+    --color-muted: var(--text-muted);
+    --color-subtle: var(--text-subtle);
+    --color-primary: var(--primary);
+    --color-primary-fg: var(--primary-foreground);
+}
 
-    --color-brand-500: var(--color-brand-500);
-    --color-brand-600: var(--color-brand-600);
+/* ============================================================
+   Base & Ambient Glow
+   ============================================================ */
+* {
+    box-sizing: border-box;
+    border-color: var(--border);
+}
+
+html, body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+::selection {
+    background-color: var(--primary-soft);
+    color: var(--text);
+}
+
+.ambient-glow {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background:
+        radial-gradient(ellipse 55% 40% at 12% 0%, rgba(220, 121, 86, 0.06), transparent 65%),
+        radial-gradient(ellipse 45% 35% at 88% 10%, rgba(220, 121, 86, 0.035), transparent 65%);
+}
+
+html.light .ambient-glow {
+    background:
+        radial-gradient(ellipse 55% 40% at 12% 0%, rgba(166, 75, 46, 0.05), transparent 65%),
+        radial-gradient(ellipse 45% 35% at 88% 10%, rgba(166, 75, 46, 0.03), transparent 65%);
+}
+
+/* Editorial underline link (from MyPortfolio) */
+.editorial-link {
+    position: relative;
+    display: inline-block;
+}
+.editorial-link::after {
+    content: "";
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background-color: currentColor;
+    transform: scaleX(0);
+    transform-origin: bottom right;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.editorial-link:hover::after,
+.editorial-link.is-active::after {
+    transform: scaleX(1);
+    transform-origin: bottom left;
+}
+
+/* Header & Surface Helpers */
+.surface-header {
+    background-color: var(--header-bg);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+}
+
+.surface-sidebar {
+    background-color: var(--sidebar-bg);
+    border-right: 1px solid var(--border);
+}
+
+.surface-card {
+    background-color: var(--card);
+    border: 1px solid var(--border);
+}
+
+.surface-code {
+    background-color: var(--code-bg);
 }
 
 /* Custom Scrollbar */
 .custom-scrollbar::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: 7px;
+    height: 7px;
 }
-
 .custom-scrollbar::-webkit-scrollbar-track {
-    background: var(--color-dark-800);
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb {
-    background-color: var(--color-dark-600);
-    border-radius: 4px;
-    border: 2px solid var(--color-dark-800);
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background-color: #52525b;
-}
-
-#file-list::-webkit-scrollbar {
-    width: 4px;
-}
-
-#file-list::-webkit-scrollbar-track {
     background: transparent;
 }
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background-color: var(--border-strong);
+    border-radius: 999px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background-color: var(--text-subtle);
+}
 
-#file-list::-webkit-scrollbar-thumb {
+.thin-scrollbar::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+}
+.thin-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+}
+.thin-scrollbar::-webkit-scrollbar-thumb {
     background-color: transparent;
+    border-radius: 999px;
+}
+.thin-scrollbar:hover::-webkit-scrollbar-thumb {
+    background-color: var(--border-strong);
 }
 
-#file-list:hover::-webkit-scrollbar-thumb {
-    background-color: var(--color-dark-600);
+/* ============================================================
+   Filter Pills & Chips
+   ============================================================ */
+.pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.28rem 0.62rem;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1;
+    border: 1px solid var(--border);
+    background-color: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    white-space: nowrap;
+}
+.pill:hover {
+    color: var(--text);
+    background-color: var(--secondary);
+    border-color: var(--border-strong);
+}
+.pill.active {
+    background-color: var(--primary-soft);
+    color: var(--primary);
+    border-color: var(--border-accent);
+}
+.pill-revised.active {
+    background-color: var(--status-revised-soft);
+    color: var(--status-revised);
+    border-color: var(--status-revised-border);
+}
+.pill-review.active {
+    background-color: var(--status-review-soft);
+    color: var(--status-review);
+    border-color: var(--status-review-border);
+}
+.pill-star.active {
+    background-color: var(--status-star-soft);
+    color: var(--status-star);
+    border-color: rgba(229, 184, 105, 0.38);
 }
 
-/* Prism Overrides */
+/* Action Icon Button */
+.icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    height: 32px;
+    padding: 0 0.6rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--border);
+    background-color: transparent;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    white-space: nowrap;
+}
+.icon-btn:hover {
+    background-color: var(--secondary);
+    color: var(--text);
+    border-color: var(--border-strong);
+}
+.icon-btn.active {
+    background-color: var(--primary-soft);
+    color: var(--primary);
+    border-color: var(--border-accent);
+}
+.icon-btn-square {
+    width: 32px;
+    padding: 0;
+}
+
+/* Nav Mode Tab */
+.mode-tab {
+    position: relative;
+    padding: 0.4rem 0.85rem;
+    border-radius: 0.45rem;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: color 0.18s ease, background-color 0.18s ease;
+    white-space: nowrap;
+}
+.mode-tab:hover {
+    color: var(--text);
+}
+.mode-tab.active {
+    color: var(--primary-foreground);
+    background-color: var(--primary);
+}
+
+/* File Item */
+.file-item {
+    position: relative;
+    border: 1px solid transparent;
+    border-radius: 0.55rem;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.file-item:hover {
+    background-color: var(--card-hover);
+    border-color: var(--border);
+}
+.file-item.active {
+    background-color: var(--primary-soft);
+    border-color: var(--border-accent);
+}
+.file-item.active .file-title {
+    color: var(--text);
+    font-weight: 600;
+}
+.file-item.active .file-accent-bar {
+    opacity: 1;
+}
+
+/* ============================================================
+   Code Viewer & Prism Overrides
+   ============================================================ */
 code[class*="language-"],
 pre[class*="language-"],
 .line-numbers-rows span {
-    font-family: 'Fira Code', monospace !important;
-    font-size: 14px !important;
-    line-height: 24px !important;
+    font-family: 'JetBrains Mono', ui-monospace, monospace !important;
+    font-size: 13.5px !important;
+    line-height: 1.7 !important;
     text-shadow: none !important;
     direction: ltr;
     text-align: left;
@@ -99,71 +352,332 @@ pre[class*="language-"],
     tab-size: 4;
 }
 
+pre[class*="language-"] {
+    background: transparent !important;
+    color: var(--text) !important;
+}
+
 pre[class*="language-"].line-numbers {
-    padding-left: 4rem !important;
-    padding-top: 1rem !important;
-    padding-bottom: 1rem !important;
-    padding-right: 1rem !important;
+    padding: 1.25rem 1.5rem 2.5rem 3.75rem !important;
     margin: 0 !important;
     position: relative;
     box-sizing: border-box;
     overflow: visible;
 }
 
-div.code-toolbar>.toolbar {
-    opacity: 0;
-    transition: opacity 0.3s ease;
-    position: fixed !important;
-    top: 7rem !important;
-    right: 2.5rem !important;
-    z-index: 60 !important;
+.line-numbers .line-numbers-rows {
+    border-right: 1px solid var(--border) !important;
+    padding-right: 0.65rem;
+    width: 2.9rem !important;
+    left: -3.2rem !important;
+}
+.line-numbers-rows > span:before {
+    color: var(--text-subtle) !important;
 }
 
-div.code-toolbar:hover>.toolbar {
-    opacity: 1;
+/* Warm-tinted syntax highlighting for dark mode */
+.token.comment,
+.token.prolog,
+.token.doctype,
+.token.cdata {
+    color: #827b72 !important;
+    font-style: italic;
+}
+.token.punctuation {
+    color: #a9a196 !important;
+}
+.token.keyword,
+.token.operator,
+.token.boolean {
+    color: #dc7956 !important;
+}
+.token.string,
+.token.char,
+.token.attr-value {
+    color: #9ec598 !important;
+}
+.token.function,
+.token.class-name {
+    color: #e6c07b !important;
+}
+.token.number,
+.token.constant {
+    color: #d19a66 !important;
+}
+.token.builtin,
+.token.type-annotation {
+    color: #7ab8d9 !important;
 }
 
-div.code-toolbar>.toolbar>.toolbar-item>button {
-    background: var(--color-dark-700) !important;
-    color: var(--color-text-base) !important;
-    border: 1px solid var(--color-dark-600) !important;
-    border-radius: 6px !important;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2) !important;
-    font-family: 'Inter', sans-serif !important;
-    font-weight: 600 !important;
-    padding: 8px 14px !important;
-    text-transform: uppercase;
-    font-size: 11px !important;
+/* Crisp warm syntax highlighting for light mode */
+html.light .token.comment,
+html.light .token.prolog,
+html.light .token.doctype,
+html.light .token.cdata {
+    color: #7c756b !important;
+}
+html.light .token.punctuation {
+    color: #5c5b63 !important;
+}
+html.light .token.keyword,
+html.light .token.operator,
+html.light .token.boolean {
+    color: #a64b2e !important;
+}
+html.light .token.string,
+html.light .token.char,
+html.light .token.attr-value {
+    color: #2f6f4e !important;
+}
+html.light .token.function,
+html.light .token.class-name {
+    color: #8a5a00 !important;
+}
+html.light .token.number,
+html.light .token.constant {
+    color: #9a3412 !important;
+}
+html.light .token.builtin,
+html.light .token.type-annotation {
+    color: #1d5d7a !important;
 }
 
-div.code-toolbar>.toolbar>.toolbar-item>button:hover {
-    background: var(--color-brand-600) !important;
-    color: white !important;
-    border-color: var(--color-brand-600) !important;
-}
-
-.file-item.active {
-    background-color: rgba(79, 70, 229, 0.1);
-    border-left-color: #6366f1;
-}
-
-.file-item.active .text-gray-300 {
-    color: #818cf8;
-    font-weight: 500;
-}
-
-.file-item.active svg {
-    color: #818cf8;
+/* Hide default Prism floating copy button (we provide a clean header Copy button) */
+div.code-toolbar > .toolbar {
+    display: none !important;
 }
 
 .comment-link {
-    color: #38bdf8;
+    color: var(--primary);
     text-decoration: underline;
     text-decoration-style: dashed;
-    text-underline-offset: 4px;
+    text-underline-offset: 3px;
+}
+.comment-link:hover {
+    text-decoration-style: solid;
 }
 
-.comment-link:hover {
-    color: #0ea5e9;
-    text-decoration-style: solid;
+/* Blind Recall / Flashcard Mode */
+.code-blurred {
+    filter: blur(8px);
+    user-select: none;
+    pointer-events: none;
+    transition: filter 0.28s ease;
+}
+
+/* ============================================================
+   Editorial Markdown Styling (Summaries & DSA Cheatsheet)
+   ============================================================ */
+.editorial-prose {
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-size: 14.5px;
+    line-height: 1.72;
+}
+.editorial-prose h1 {
+    font-family: var(--font-serif);
+    font-size: clamp(2rem, 3.2vw, 2.75rem);
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    margin: 0 0 0.75rem 0;
+}
+.editorial-prose h2 {
+    font-family: var(--font-serif);
+    font-size: 1.7rem;
+    font-weight: 400;
+    line-height: 1.25;
+    color: var(--text);
+    margin: 2.25rem 0 0.85rem 0;
+    padding-bottom: 0.45rem;
+    border-bottom: 1px solid var(--border);
+    scroll-margin-top: 24px;
+}
+.editorial-prose h3 {
+    font-family: var(--font-sans);
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--text);
+    margin: 1.5rem 0 0.55rem 0;
+    scroll-margin-top: 24px;
+}
+.editorial-prose h4 {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--primary);
+    margin: 1.25rem 0 0.4rem 0;
+}
+.editorial-prose p {
+    margin: 0.65rem 0;
+}
+.editorial-prose ul, .editorial-prose ol {
+    margin: 0.6rem 0 0.85rem 0;
+    padding-left: 1.35rem;
+}
+.editorial-prose li {
+    margin: 0.3rem 0;
+}
+.editorial-prose li strong {
+    color: var(--text);
+}
+.editorial-prose strong {
+    color: var(--text);
+    font-weight: 600;
+}
+.editorial-prose a {
+    color: var(--primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.editorial-prose hr {
+    border: 0;
+    border-top: 1px solid var(--border);
+    margin: 2rem 0;
+}
+.editorial-prose blockquote {
+    margin: 1rem 0;
+    padding: 0.75rem 1rem;
+    border-left: 2px solid var(--primary);
+    background-color: var(--card);
+    border-radius: 0 0.5rem 0.5rem 0;
+    color: var(--text-secondary);
+}
+.editorial-prose blockquote p {
+    margin: 0.25rem 0;
+}
+.editorial-prose :not(pre) > code {
+    font-family: var(--font-mono);
+    font-size: 0.84em;
+    padding: 0.14em 0.38em;
+    border-radius: 0.3rem;
+    background-color: var(--secondary);
+    border: 1px solid var(--border);
+    color: var(--text);
+}
+.editorial-prose pre {
+    position: relative;
+    margin: 0.9rem 0 1.2rem 0;
+    padding: 1rem 1.15rem;
+    border-radius: 0.65rem;
+    background-color: var(--code-bg) !important;
+    border: 1px solid var(--border);
+    overflow-x: auto;
+}
+.editorial-prose pre code {
+    font-family: var(--font-mono) !important;
+    font-size: 13px !important;
+    line-height: 1.62 !important;
+    background: transparent !important;
+    border: 0 !important;
+    padding: 0 !important;
+}
+.editorial-prose table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0 1.25rem 0;
+    font-size: 13px;
+    display: block;
+    overflow-x: auto;
+}
+.editorial-prose thead th {
+    text-align: left;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    background-color: var(--card);
+    border-bottom: 1px solid var(--border-strong);
+    padding: 0.6rem 0.8rem;
+    white-space: nowrap;
+}
+.editorial-prose tbody td {
+    border-bottom: 1px solid var(--border);
+    padding: 0.55rem 0.8rem;
+    vertical-align: top;
+}
+.editorial-prose tbody tr:hover td {
+    background-color: var(--card);
+}
+
+/* Inline code block copy button inside Markdown */
+.md-code-wrap {
+    position: relative;
+    margin: 0.9rem 0 1.2rem 0;
+}
+.md-code-wrap pre {
+    margin: 0 !important;
+    padding-top: 2.3rem !important;
+}
+.md-code-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 0.7rem;
+    border-bottom: 1px solid var(--border);
+    border-radius: 0.65rem 0.65rem 0 0;
+    background-color: var(--code-gutter);
+    z-index: 2;
+}
+.md-copy-btn {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 0.15rem 0.45rem;
+    border-radius: 0.25rem;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+.md-copy-btn:hover {
+    color: var(--text);
+    background-color: var(--secondary);
+}
+
+/* Level Badge Colors */
+.badge-foundations {
+    background-color: rgba(122, 184, 217, 0.13);
+    color: var(--lang-python);
+    border: 1px solid rgba(122, 184, 217, 0.3);
+}
+.badge-core {
+    background-color: var(--status-revised-soft);
+    color: var(--status-revised);
+    border: 1px solid var(--status-revised-border);
+}
+.badge-intermediate {
+    background-color: var(--status-review-soft);
+    color: var(--status-review);
+    border: 1px solid var(--status-review-border);
+}
+.badge-advanced {
+    background-color: var(--primary-soft);
+    color: var(--primary);
+    border: 1px solid var(--border-accent);
+}
+
+/* Print support for last-minute revision sheets */
+@media print {
+    header, aside, #resizer, #menu-toggle, #view-toolbar, #notes-drawer, footer, .ambient-glow, .md-code-bar button {
+        display: none !important;
+    }
+    body, main, section, #code-container {
+        height: auto !important;
+        overflow: visible !important;
+        background: #fff !important;
+        color: #111 !important;
+    }
+    .editorial-prose {
+        max-width: 100% !important;
+        color: #111 !important;
+    }
 }

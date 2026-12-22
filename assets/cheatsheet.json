@@ -1,0 +1,729 @@
+[
+  {
+    "id": "01-complexity-and-math",
+    "name": "01_complexity_and_math.md",
+    "path": "cheatsheet/01_complexity_and_math.md",
+    "order": 1,
+    "title": "Complexity, Constraints & Math Foundations",
+    "level": "Foundations",
+    "category": "Foundations",
+    "summary": "Asymptotic analysis, constraint-to-algorithm map, fast exponentiation, modular arithmetic, GCD/LCM, primes, and combinatorics.",
+    "tags": [
+      "Math",
+      "Number Theory",
+      "Recursion"
+    ],
+    "size": 5972,
+    "modified": "2026-12-22T04:37:26.464Z",
+    "timestamp": 1797914246463.8833,
+    "toc": [
+      {
+        "level": 2,
+        "text": "Constraints → Target Complexity",
+        "slug": "constraints-target-complexity"
+      },
+      {
+        "level": 2,
+        "text": "Master Theorem Quick Recall",
+        "slug": "master-theorem-quick-recall"
+      },
+      {
+        "level": 2,
+        "text": "Modular Arithmetic Essentials",
+        "slug": "modular-arithmetic-essentials"
+      },
+      {
+        "level": 2,
+        "text": "Fast Exponentiation, GCD & Sieve Templates",
+        "slug": "fast-exponentiation-gcd-sieve-templates"
+      },
+      {
+        "level": 3,
+        "text": "Java",
+        "slug": "java"
+      },
+      {
+        "level": 3,
+        "text": "Python",
+        "slug": "python"
+      },
+      {
+        "level": 2,
+        "text": "Extended Euclidean Algorithm (when M is NOT prime)",
+        "slug": "extended-euclidean-algorithm-when-m-is-not-prime"
+      },
+      {
+        "level": 2,
+        "text": "Common Traps",
+        "slug": "common-traps"
+      }
+    ],
+    "type": "cheatsheet"
+  },
+  {
+    "id": "02-bit-manipulation",
+    "name": "02_bit_manipulation.md",
+    "path": "cheatsheet/02_bit_manipulation.md",
+    "order": 2,
+    "title": "Bit Manipulation & Bitmask Idioms",
+    "level": "Foundations",
+    "category": "Foundations",
+    "summary": "Essential bit ops, XOR properties, power-of-two checks, submask iteration, popcount, and Gray code patterns.",
+    "tags": [
+      "Bit Manipulation",
+      "Math"
+    ],
+    "size": 4132,
+    "modified": "2026-12-22T04:37:26.468Z",
+    "timestamp": 1797914246467.8835,
+    "toc": [
+      {
+        "level": 2,
+        "text": "Core Bit Operations Cheat Table",
+        "slug": "core-bit-operations-cheat-table"
+      },
+      {
+        "level": 2,
+        "text": "Crucial XOR Properties",
+        "slug": "crucial-xor-properties"
+      },
+      {
+        "level": 2,
+        "text": "Submask Enumeration & Advanced Tricks",
+        "slug": "submask-enumeration-advanced-tricks"
+      },
+      {
+        "level": 3,
+        "text": "Java",
+        "slug": "java"
+      },
+      {
+        "level": 3,
+        "text": "Python",
+        "slug": "python"
+      },
+      {
+        "level": 2,
+        "text": "Common Traps",
+        "slug": "common-traps"
+      }
+    ],
+    "type": "cheatsheet"
+  },
+  {
+    "id": "03-arrays-prefix-hashing",
+    "name": "03_arrays_prefix_hashing.md",
+    "path": "cheatsheet/03_arrays_prefix_hashing.md",
+    "order": 3,
+    "title": "Arrays, Prefix Sums, Difference Arrays & Hashing",
+    "level": "Foundations",
+    "category": "Foundations",
+    "summary": "1D/2D prefix sums, difference arrays, Kadane's algorithm, Boyer-Moore voting, Dutch National Flag, and subarray hashing patterns.",
+    "tags": [
+      "Array",
+      "Prefix Sum",
+      "Hash Table",
+      "Matrix"
+    ],
+    "size": 5489,
+    "modified": "2026-12-22T04:37:26.472Z",
+    "timestamp": 1797914246471.884,
+    "toc": [
+      {
+        "level": 2,
+        "text": "Pattern Complexity Overview",
+        "slug": "pattern-complexity-overview"
+      },
+      {
+        "level": 2,
+        "text": "Core Templates",
+        "slug": "core-templates"
+      },
+      {
+        "level": 3,
+        "text": "Java",
+        "slug": "java"
+      },
+      {
+        "level": 3,
+        "text": "Python",
+        "slug": "python"
+      },
+      {
+        "level": 2,
+        "text": "Classic Variations to Recall",
+        "slug": "classic-variations-to-recall"
+      }
+    ],
+    "type": "cheatsheet"
+  },
+  {
+    "id": "04-two-pointers-sliding-window",
+    "name": "04_two_pointers_sliding_window.md",
+    "path": "cheatsheet/04_two_pointers_sliding_window.md",
+    "order": 4,
+    "title": "Two Pointers & Sliding Window",
+    "level": "Core",
+    "category": "Core Patterns",
+    "summary": "Opposite-end pointers, Floyd's cycle detection, fixed/variable sliding window, and the exact(K) = atMost(K) - atMost(K-1) trick.",
+    "tags": [
+      "Two Pointers",
+      "Sliding Window",
+      "String",
+      "Array"
+    ],
+    "size": 4947,
+    "modified": "2026-12-22T04:37:26.476Z",
+    "timestamp": 1797914246475.8843,
+    "toc": [
+      {
+        "level": 2,
+        "text": "The 4 Window Archetypes",
+        "slug": "the-4-window-archetypes"
+      },
+      {
+        "level": 2,
+        "text": "Core Templates",
+        "slug": "core-templates"
+      },
+      {
+        "level": 3,
+        "text": "Java",
+        "slug": "java"
+      },
+      {
+        "level": 3,
+        "text": "Python",
+        "slug": "python"
+      },
+      {
+        "level": 2,
+        "text": "Common Traps",
+        "slug": "common-traps"
+      }
+    ],
+    "type": "cheatsheet"
+  },
+  {
+    "id": "05-binary-search-dnc",
+    "name": "05_binary_search_dnc.md",
+    "path": "cheatsheet/05_binary_search_dnc.md",
+    "order": 5,
+    "title": "Binary Search & Divide and Conquer",
+    "level": "Core",
+    "category": "Core Patterns",
+    "summary": "Bug-free lower/upper bound templates, rotated arrays, binary search on answer, ternary search, merge-sort inversions, and Quickselect.",
+    "tags": [
+      "Binary Search",
+      "Divide and Conquer",
+      "Sorting"
+    ],
+    "size": 5165,
+    "modified": "2026-12-22T04:37:26.481Z",
+    "timestamp": 1797914246480.8845,
+    "toc": [
+      {
+        "level": 2,
+        "text": "The Two Golden Termination Rules",
+        "slug": "the-two-golden-termination-rules"
+      },
+      {
+        "level": 2,
+        "text": "Core Templates",
+        "slug": "core-templates"
+      },
+      {
+        "level": 3,
+        "text": "Java",
+        "slug": "java"
+      },
+      {
+        "level": 3,
+        "text": "Python",
+        "slug": "python"
+      },
+      {
+        "level": 2,
+        "text": "Real-Valued Binary Search & Ternary Search",
+        "slug": "real-valued-binary-search-ternary-search"
+      }
+    ],
+    "type": "cheatsheet"
+  },
+  {
+    "id": "06-sorting-intervals-greedy",
+    "name": "06_sorting_intervals_greedy.md",
+    "path": "cheatsheet/06_sorting_intervals_greedy.md",
+    "order": 6,
+    "title": "Sorting, Intervals & Greedy Proofs",
+    "level": "Core",
+    "category": "Core Patterns",
+    "summary": "Sorting trade-offs, interval merge/intersection/sweep line, meeting rooms, and proving greedy choices via exchange arguments.",
+    "tags": [
+      "Sorting",
+      "Greedy",
+      "Array"
+    ],
+    "size": 4304,
+    "modified": "2026-12-22T04:37:26.485Z",
+    "timestamp": 1797914246484.8848,
+    "toc": [
+      {
+        "level": 2,
+        "text": "Sorting Algorithms Comparison",
+        "slug": "sorting-algorithms-comparison"
+      },
+      {
+        "level": 2,
+        "text": "Interval Sorting Rule",
+        "slug": "interval-sorting-rule"
+      },
+      {
+        "level": 2,
+        "text": "Core Templates",
+        "slug": "core-templates"
+      },
+      {
+        "level": 3,
+        "text": "Java",
+        "slug": "java"
+      },
+      {
+        "level": 3,
+        "text": "Python",
+        "slug": "python"
+      },
+      {
+        "level": 2,
+        "text": "Proving Greedy Quickly in Interviews",
+        "slug": "proving-greedy-quickly-in-interviews"
+      }
+    ],
+    "type": "cheatsheet"
+  },
+  {
+    "id": "07-linked-list-stack-queue",
+    "name": "07_linked_list_stack_queue.md",
+    "path": "cheatsheet/07_linked_list_stack_queue.md",
+    "order": 7,
+    "title": "Linked Lists, Stacks, Queues & Monotonic Patterns",
+    "level": "Core",
+    "category": "Core Patterns",
+    "summary": "Dummy head & k-group reversal, O(1) LRU/LFU cache, Monotonic Stack (NGE/Histogram), Monotonic Deque (sliding window max), and Min Stack.",
+    "tags": [
+      "Linked List",
+      "Stack",
+      "Queue",
+      "Design"
+    ],
+    "size": 6042,
+    "modified": "2026-12-22T04:37:26.490Z",
+    "timestamp": 1797914246489.885,
+    "toc": [
+      {
+        "level": 2,
+        "text": "Monotonic Stack Quick Rule",
+        "slug": "monotonic-stack-quick-rule"
+      },
+      {
+        "level": 2,
+        "text": "Core Templates",
+        "slug": "core-templates"
+      },
+      {
+        "level": 3,
+        "text": "Java",
+        "slug": "java"
+      },
+      {
+        "level": 3,
+        "text": "Python",
+        "slug": "python"
+      },
+      {
+        "level": 2,
+        "text": "LFU Cache Design (O(1) All Ops)",
+        "slug": "lfu-cache-design-o1-all-ops"
+      }
+    ],
+    "type": "cheatsheet"
+  },
+  {
+    "id": "08-heaps-and-order-stats",
+    "name": "08_heaps_and_order_stats.md",
+    "path": "cheatsheet/08_heaps_and_order_stats.md",
+    "order": 8,
+    "title": "Heaps, Priority Queues & Order Statistics",
+    "level": "Intermediate",
+    "category": "Intermediate Structures",
+    "summary": "Top-K, K-way merge, Two-Heaps median stream, lazy deletion heap pattern, and greedy scheduling with cooldown.",
+    "tags": [
+      "Heap",
+      "Priority Queue",
+      "Greedy"
+    ],
+    "size": 4124,
+    "modified": "2026-12-22T04:38:18.865Z",
+    "timestamp": 1797914298865.296,
+    "toc": [
+      {
+        "level": 2,
+        "text": "Pattern Cheat Table",
+        "slug": "pattern-cheat-table"
+      },
+      {
+        "level": 2,
+        "text": "Core Templates",
+        "slug": "core-templates"
+      },
+      {
+        "level": 3,
+        "text": "Java",
+        "slug": "java"
+      },
+      {
+        "level": 3,
+        "text": "Python",
+        "slug": "python"
+      },
+      {
+        "level": 2,
+        "text": "Common Traps",
+        "slug": "common-traps"
+      }
+    ],
+    "type": "cheatsheet"
+  },
+  {
+    "id": "09-trees-bst-and-lca",
+    "name": "09_trees_bst_and_lca.md",
+    "path": "cheatsheet/09_trees_bst_and_lca.md",
+    "order": 9,
+    "title": "Trees, BSTs, Binary Lifting (LCA) & Euler Tour",
+    "level": "Intermediate",
+    "category": "Trees & Graphs",
+    "summary": "Iterative traversals, Morris O(1) space traversal, diameter/max path sum, BST invariants, LCA with Binary Lifting, and Euler Tour subtree flattening.",
+    "tags": [
+      "Tree",
+      "Binary Tree",
+      "Binary Search Tree",
+      "Depth-First Search"
+    ],
+    "size": 5454,
+    "modified": "2026-12-22T04:38:18.871Z",
+    "timestamp": 1797914298871.2961,
+    "toc": [
+      {
+        "level": 2,
+        "text": "Tree Algorithm Quick Map",
+        "slug": "tree-algorithm-quick-map"
+      },
+      {
+        "level": 2,
+        "text": "Core Templates",
+        "slug": "core-templates"
+      },
+      {
+        "level": 3,
+        "text": "Java",
+        "slug": "java"
+      },
+      {
+        "level": 3,
+        "text": "Python",
+        "slug": "python"
+      },
+      {
+        "level": 2,
+        "text": "Common Traps",
+        "slug": "common-traps"
+      }
+    ],
+    "type": "cheatsheet"
+  },
+  {
+    "id": "10-backtracking-and-mitm",
+    "name": "10_backtracking_and_mitm.md",
+    "path": "cheatsheet/10_backtracking_and_mitm.md",
+    "order": 10,
+    "title": "Backtracking, Pruning & Meet-in-the-Middle",
+    "level": "Intermediate",
+    "category": "Core Patterns",
+    "summary": "Subsets/Combinations/Permutations templates, duplicate pruning, N-Queens/Sudoku bitmask pruning, and Meet-in-the-Middle for N ≤ 40.",
+    "tags": [
+      "Backtracking",
+      "Recursion",
+      "Bit Manipulation"
+    ],
+    "size": 3757,
+    "modified": "2026-12-22T04:38:18.875Z",
+    "timestamp": 1797914298875.2964,
+    "toc": [
+      {
+        "level": 2,
+        "text": "The 3-Step Backtracking Template",
+        "slug": "the-3-step-backtracking-template"
+      },
+      {
+        "level": 2,
+        "text": "Core Templates",
+        "slug": "core-templates"
+      },
+      {
+        "level": 3,
+        "text": "Java",
+        "slug": "java"
+      },
+      {
+        "level": 3,
+        "text": "Python",
+        "slug": "python"
+      },
+      {
+        "level": 2,
+        "text": "Pruning Checklist",
+        "slug": "pruning-checklist"
+      }
+    ],
+    "type": "cheatsheet"
+  },
+  {
+    "id": "11-dynamic-programming",
+    "name": "11_dynamic_programming.md",
+    "path": "cheatsheet/11_dynamic_programming.md",
+    "order": 11,
+    "title": "Dynamic Programming (Complete Taxonomy & Optimizations)",
+    "level": "Advanced",
+    "category": "Dynamic Programming",
+    "summary": "From 1D/Grid & Knapsack to LCS/Edit Distance, O(N log N) LIS, Stock State Machine, Interval DP, Tree DP, Bitmask DP, Digit DP, SOS DP, and CHT/D&C optimization.",
+    "tags": [
+      "Dynamic Programming",
+      "Array",
+      "String",
+      "Bit Manipulation"
+    ],
+    "size": 6503,
+    "modified": "2026-12-22T04:38:18.878Z",
+    "timestamp": 1797914298878.2966,
+    "toc": [
+      {
+        "level": 2,
+        "text": "Complete DP Taxonomy",
+        "slug": "complete-dp-taxonomy"
+      },
+      {
+        "level": 2,
+        "text": "Core Loop Order Rules (Knapsack!)",
+        "slug": "core-loop-order-rules-knapsack"
+      },
+      {
+        "level": 2,
+        "text": "Core & Advanced Templates",
+        "slug": "core-advanced-templates"
+      },
+      {
+        "level": 3,
+        "text": "Java",
+        "slug": "java"
+      },
+      {
+        "level": 3,
+        "text": "Python",
+        "slug": "python"
+      },
+      {
+        "level": 2,
+        "text": "Convex Hull Trick (CHT) Intuition",
+        "slug": "convex-hull-trick-cht-intuition"
+      }
+    ],
+    "type": "cheatsheet"
+  },
+  {
+    "id": "12-graphs-complete",
+    "name": "12_graphs_complete.md",
+    "path": "cheatsheet/12_graphs_complete.md",
+    "order": 12,
+    "title": "Graphs — Shortest Paths, MST, Tarjan's SCC/Bridges & Flow",
+    "level": "Advanced",
+    "category": "Trees & Graphs",
+    "summary": "BFS/0-1 BFS/Topo Sort, Dijkstra, Bellman-Ford, Floyd-Warshall, Kruskal/Prim MST, Tarjan's Bridges/Articulation/SCC, Eulerian Path, 2-SAT, and Max Flow intuition.",
+    "tags": [
+      "Graph",
+      "Breadth-First Search",
+      "Depth-First Search",
+      "Union Find",
+      "Topological Sort"
+    ],
+    "size": 7065,
+    "modified": "2026-12-22T04:38:18.882Z",
+    "timestamp": 1797914298882.2969,
+    "toc": [
+      {
+        "level": 2,
+        "text": "Shortest Path & Connectivity Templates",
+        "slug": "shortest-path-connectivity-templates"
+      },
+      {
+        "level": 3,
+        "text": "Java",
+        "slug": "java"
+      },
+      {
+        "level": 3,
+        "text": "Python",
+        "slug": "python"
+      },
+      {
+        "level": 2,
+        "text": "Advanced Graph Concepts (Know for L5/L6 / Hard Rounds)",
+        "slug": "advanced-graph-concepts-know-for-l5l6-hard-rounds"
+      }
+    ],
+    "type": "cheatsheet"
+  },
+  {
+    "id": "13-advanced-data-structures",
+    "name": "13_advanced_data_structures.md",
+    "path": "cheatsheet/13_advanced_data_structures.md",
+    "order": 13,
+    "title": "Advanced Data Structures (SegTree, Lazy, BIT, Sparse Table, DSU, Trie, Mo's, HLD)",
+    "level": "Advanced",
+    "category": "Advanced Structures",
+    "summary": "Complete templates for DSU, String & XOR Trie, Fenwick Tree (BIT), Segment Tree + Lazy Propagation, Sparse Table, Sqrt/Mo's Algorithm, and HLD/Centroid overview.",
+    "tags": [
+      "Segment Tree",
+      "Fenwick Tree",
+      "Binary Indexed Tree",
+      "Union Find",
+      "Trie"
+    ],
+    "size": 11240,
+    "modified": "2026-12-22T04:38:18.887Z",
+    "timestamp": 1797914298887.2974,
+    "toc": [
+      {
+        "level": 2,
+        "text": "Complexity Matrix",
+        "slug": "complexity-matrix"
+      },
+      {
+        "level": 2,
+        "text": "1. DSU (Union-Find with Path Compression + Union by Size)",
+        "slug": "1-dsu-union-find-with-path-compression-union-by-size"
+      },
+      {
+        "level": 3,
+        "text": "Java",
+        "slug": "java"
+      },
+      {
+        "level": 3,
+        "text": "Python",
+        "slug": "python"
+      },
+      {
+        "level": 2,
+        "text": "2. Segment Tree with Lazy Propagation (Range Add + Range Sum)",
+        "slug": "2-segment-tree-with-lazy-propagation-range-add-range-sum"
+      },
+      {
+        "level": 3,
+        "text": "Java",
+        "slug": "java"
+      },
+      {
+        "level": 3,
+        "text": "Python (Iterative Segment Tree — ultra-fast & concise for point update + range query)",
+        "slug": "python-iterative-segment-tree-ultra-fast-concise-for-point-update-range-query"
+      },
+      {
+        "level": 3,
+        "text": "Lazy Range Assign + Range Min/Max Adaptation",
+        "slug": "lazy-range-assign-range-minmax-adaptation"
+      },
+      {
+        "level": 2,
+        "text": "3. Fenwick Tree / Binary Indexed Tree (BIT)",
+        "slug": "3-fenwick-tree-binary-indexed-tree-bit"
+      },
+      {
+        "level": 2,
+        "text": "4. Sparse Table (O(1) Static RMQ / GCD)",
+        "slug": "4-sparse-table-o1-static-rmq-gcd"
+      },
+      {
+        "level": 2,
+        "text": "5. Binary XOR Trie (Max XOR Pair in O(32) per number)",
+        "slug": "5-binary-xor-trie-max-xor-pair-in-o32-per-number"
+      },
+      {
+        "level": 2,
+        "text": "6. Mo's Algorithm & Advanced Tree/SegTree Variants (Concepts to Know)",
+        "slug": "6-mos-algorithm-advanced-treesegtree-variants-concepts-to-know"
+      }
+    ],
+    "type": "cheatsheet"
+  },
+  {
+    "id": "14-strings-and-interview-playbook",
+    "name": "14_strings_and_interview_playbook.md",
+    "path": "cheatsheet/14_strings_and_interview_playbook.md",
+    "order": 14,
+    "title": "Advanced Strings & FAANG Interview Playbook",
+    "level": "Advanced",
+    "category": "Strings & Playbook",
+    "summary": "KMP (LPS), Z-Algorithm, Manacher's O(N) palindrome, Rolling Hash, Aho-Corasick/Suffix Array concepts, pattern decision matrix, edge cases, and Java/Python STL quick-ref.",
+    "tags": [
+      "String",
+      "Rolling Hash",
+      "Dynamic Programming"
+    ],
+    "size": 6541,
+    "modified": "2026-12-22T04:38:18.891Z",
+    "timestamp": 1797914298891.2976,
+    "toc": [
+      {
+        "level": 2,
+        "text": "1. KMP (Prefix Function / LPS Array) — O(N + M)",
+        "slug": "1-kmp-prefix-function-lps-array-on-m"
+      },
+      {
+        "level": 3,
+        "text": "Java",
+        "slug": "java"
+      },
+      {
+        "level": 3,
+        "text": "Python (Z-Algorithm & Manacher's)",
+        "slug": "python-z-algorithm-manachers"
+      },
+      {
+        "level": 2,
+        "text": "2. Rolling Hash (Double Hashing to Avoid Collisions)",
+        "slug": "2-rolling-hash-double-hashing-to-avoid-collisions"
+      },
+      {
+        "level": 2,
+        "text": "3. Master Pattern Decision Matrix (\"See X → Try Y\")",
+        "slug": "3-master-pattern-decision-matrix-see-x-try-y"
+      },
+      {
+        "level": 2,
+        "text": "4. 45-Minute FAANG Interview Pacing",
+        "slug": "4-45-minute-faang-interview-pacing"
+      },
+      {
+        "level": 2,
+        "text": "5. Java vs Python Quick STL Reference",
+        "slug": "5-java-vs-python-quick-stl-reference"
+      },
+      {
+        "level": 2,
+        "text": "6. Final Edge-Case Checklist",
+        "slug": "6-final-edge-case-checklist"
+      }
+    ],
+    "type": "cheatsheet"
+  }
+]

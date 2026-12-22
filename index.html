@@ -4,250 +4,456 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Codex</title>
+    <title>Codex — DSA Revision &amp; FAANG Cheatsheet</title>
+    <meta name="description" content="Personal DSA revision cockpit, curated Java & Python solutions, engineering summaries, and a Basic-to-Advanced FAANG interview cheatsheet.">
 
-    <!-- Fonts -->
+    <!-- Prevent theme flash (matches MyPortfolio) -->
+    <script>
+        (function () {
+            try {
+                var stored = localStorage.getItem('codex-theme');
+                var theme = (stored === 'light' || stored === 'dark') ? stored : 'dark';
+                var root = document.documentElement;
+                if (theme === 'light') {
+                    root.classList.add('light');
+                    root.classList.remove('dark');
+                } else {
+                    root.classList.add('dark');
+                    root.classList.remove('light');
+                }
+            } catch (e) {}
+        })();
+    </script>
+
+    <!-- Fonts: Instrument Serif, Inter, JetBrains Mono (matches MyPortfolio) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap"
-        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
-    <!-- Prism.js Themes (Tomorrow Night for reliability/clean look) -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.css"
-        rel="stylesheet" />
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/toolbar/prism-toolbar.min.css"
-        rel="stylesheet" />
+    <!-- Prism.js (core + line numbers; custom editorial tokens in input.css) -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.css" rel="stylesheet" />
+
+    <!-- Marked for Markdown -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 
     <link rel="stylesheet" href="./assets/styles.css">
     <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
-
-    <!-- Markdown Support -->
-    <link rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/5.5.0/github-markdown-dark.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-    <style>
-        .markdown-body {
-            background-color: transparent !important;
-            font-family: 'Inter', sans-serif !important;
-        }
-
-        .markdown-body pre {
-            background-color: #1e1e1e !important;
-        }
-    </style>
 </head>
 
-<body
-    class="bg-dark-900 text-gray-300 h-dvh w-screen overflow-hidden flex flex-col font-sans selection:bg-brand-500/30">
-    <header
-        class="h-16 border-b border-dark-700 bg-dark-800/50 backdrop-blur-md flex items-center justify-between px-3 md:px-6 shrink-0 z-50 relative">
-        <div class="flex items-center gap-2 md:gap-3">
-            <div
-                class="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-500 to-purple-600 flex items-center justify-center shadow-lg shadow-brand-500/20">
-                <span class="text-white font-bold text-lg">&lt;/&gt;</span>
-            </div>
-            <h1 class="text-xl font-bold tracking-tight text-white hidden md:block">Codex</h1>
+<body class="h-dvh w-screen overflow-hidden flex flex-col relative">
+    <div class="ambient-glow" aria-hidden="true"></div>
+
+    <!-- Header -->
+    <header class="surface-header h-14 md:h-16 flex items-center justify-between gap-2 md:gap-4 px-3 md:px-5 shrink-0 z-50 relative">
+        <!-- Brand -->
+        <div class="flex items-center gap-2.5 shrink-0">
+            <a href="./" class="flex items-center gap-2.5 group focus:outline-none" title="Codex Home">
+                <img src="./assets/favicon.svg" alt="Codex" class="w-7 h-7 rounded-lg shrink-0" />
+                <div class="hidden sm:flex items-baseline gap-2">
+                    <span class="font-serif text-[22px] leading-none tracking-tight text-[var(--text)] group-hover:text-[var(--primary)] transition-colors">Codex</span>
+                    <span class="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)] hidden lg:inline">/ DSA</span>
+                </div>
+            </a>
         </div>
 
-        <!-- Center Section: Search + Mode Toggle -->
-        <div class="flex items-center gap-2 md:gap-4 flex-1 justify-center max-w-2xl mx-auto">
-            <!-- Search -->
-            <div class="relative w-full max-w-md group">
-                <div
-                    class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-500 group-focus-within:text-brand-500 transition-colors">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                    </svg>
-                </div>
-                <input id="searchInput" type="text"
-                    class="block w-full p-2 pl-10 text-sm text-gray-300 border border-dark-600 rounded-xl bg-dark-900/50 focus:ring-2 focus:ring-brand-500 focus:border-transparent placeholder-gray-500 transition-all outline-none"
-                    placeholder="Search...">
-                <div id="search-spinner" class="absolute inset-y-0 right-0 flex items-center pr-3 hidden">
-                    <svg class="animate-spin h-4 w-4 text-brand-500" xmlns="http://www.w3.org/2000/svg" fill="none"
-                        viewBox="0 0 24 24">
-                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
-                        </circle>
-                        <path class="opacity-75" fill="currentColor"
-                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
-                        </path>
-                    </svg>
-                </div>
-            </div>
+        <!-- Mode Tabs -->
+        <nav aria-label="Workspace modes" class="flex items-center gap-1 p-1 rounded-lg border border-[var(--border)] bg-[var(--card)] shrink-0">
+            <button id="mode-code" type="button" class="mode-tab active" title="DSA Solutions (1)">Problems</button>
+            <button id="mode-summary" type="button" class="mode-tab" title="Engineering Summaries (2)">Summaries</button>
+            <button id="mode-cheatsheet" type="button" class="mode-tab" title="FAANG DSA Cheatsheet (3)">Cheatsheet</button>
+        </nav>
 
-            <!-- Mode Toggle (Code | Summaries) -->
-            <div class="bg-dark-900/50 p-1 rounded-lg border border-dark-600 flex text-xs font-medium shrink-0">
-                <button id="mode-code"
-                    class="px-3 py-1 rounded bg-brand-600 text-white transition-all shadow-sm">Code</button>
-                <button id="mode-summary"
-                    class="px-3 py-1 rounded text-gray-400 hover:text-white hover:bg-dark-700 transition-all">Summaries</button>
-            </div>
-        </div>
-
-        <!-- Right Section: Theme Toggle + Refresh -->
-        <div class="flex items-center gap-2">
-            <!-- Status Indicator -->
-            <div class="relative group flex items-center">
-                <div id="status-indicator"
-                    class="w-2.5 h-2.5 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.5)] transition-colors">
-                </div>
-                <!-- Tooltip -->
-                <div
-                    class="absolute right-0 top-full mt-2 hidden group-hover:block bg-dark-800 text-xs text-gray-300 px-2 py-1 rounded border border-dark-600 whitespace-nowrap z-50">
-                    <span id="status-text">Online</span>
-                </div>
-            </div>
-
-            <button id="theme-toggle" title="Toggle Theme"
-                class="p-2 text-gray-400 hover:text-white hover:bg-dark-700 rounded-lg transition-colors">
-                <!-- Moon Icon (Dark Mode Active) -->
-                <svg id="icon-moon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z">
-                    </path>
+        <!-- Search & Actions -->
+        <div class="flex items-center gap-2 flex-1 justify-end max-w-md min-w-0">
+            <div class="relative hidden sm:flex items-center flex-1 max-w-xs">
+                <svg class="w-3.5 h-3.5 absolute left-3 pointer-events-none text-[var(--text-subtle)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                 </svg>
-                <!-- Sun Icon (Light Mode Active) -->
-                <svg id="icon-sun" class="w-5 h-5 block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z">
-                    </path>
+                <input id="searchInput" type="text" autocomplete="off"
+                    class="w-full h-8 pl-8 pr-11 text-xs rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--text)] placeholder-[var(--text-subtle)] focus:outline-none focus:border-[var(--border-accent)] transition-colors"
+                    placeholder="Search title, #no, topic...">
+                <kbd class="absolute right-2 px-1.5 py-0.5 text-[10px] font-mono rounded border border-[var(--border)] text-[var(--text-subtle)] pointer-events-none">/</kbd>
+                <div id="search-spinner" class="absolute right-7 hidden">
+                    <svg class="animate-spin h-3.5 w-3.5 text-[var(--primary)]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                    </svg>
+                </div>
+            </div>
+
+            <button id="randomBtn" type="button" class="icon-btn icon-btn-square hidden md:inline-flex" title="Random problem drill (respects filters)">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"></path>
                 </svg>
             </button>
 
-            <button id="refreshBtn" title="Refresh Files"
-                class="p-2 text-gray-400 hover:text-white hover:bg-dark-700 rounded-lg transition-colors">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15">
-                    </path>
+            <button id="shortcutsBtn" type="button" class="icon-btn icon-btn-square hidden md:inline-flex" title="Keyboard shortcuts (?)">
+                <span class="font-mono text-xs">?</span>
+            </button>
+
+            <button id="theme-toggle" type="button" class="icon-btn icon-btn-square" title="Toggle theme" aria-label="Toggle color theme">
+                <svg id="icon-sun" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                </svg>
+                <svg id="icon-moon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
                 </svg>
             </button>
+
+            <button id="refreshBtn" type="button" class="icon-btn icon-btn-square" title="Refresh index" aria-label="Refresh index">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                </svg>
+            </button>
+
+            <div class="relative group flex items-center pl-0.5" title="Connection status">
+                <span id="status-indicator" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span id="status-text" class="sr-only">Online</span>
+            </div>
         </div>
-
-
     </header>
 
-    <main class="flex-1 flex overflow-hidden relative" id="main-container">
+    <!-- Main Workspace -->
+    <main class="flex-1 flex overflow-hidden relative z-10" id="main-container">
+        <!-- Mobile Sidebar Backdrop -->
+        <div id="sidebar-backdrop" class="absolute inset-0 z-30 hidden md:hidden backdrop-blur-sm transition-opacity opacity-0" style="background: var(--backdrop);"></div>
 
-        <div id="sidebar-backdrop"
-            class="absolute inset-0 bg-black/50 z-30 hidden md:hidden backdrop-blur-sm transition-opacity opacity-0">
-        </div>
-
-        <aside
-            class="w-80 bg-dark-800/30 border-r border-dark-700 flex flex-col shrink-0 transition-transform duration-300 absolute md:relative z-40 h-full -translate-x-full md:translate-x-0 backdrop-blur-sm"
-            id="sidebar">
-            <div
-                class="p-3 flex justify-between items-center text-xs uppercase tracking-wider text-gray-500 font-semibold bg-dark-800/50 backdrop-blur">
-                <span>File Explorer</span>
-                <span id="file-count" class="bg-dark-700 text-gray-300 px-2 py-0.5 rounded-full text-[10px]">0</span>
+        <!-- Sidebar -->
+        <aside id="sidebar" class="surface-sidebar w-[310px] sm:w-[330px] flex flex-col shrink-0 transition-transform duration-250 absolute md:relative z-40 h-full -translate-x-full md:translate-x-0">
+            <!-- Mobile Search -->
+            <div class="p-3 pb-0 sm:hidden">
+                <input id="searchInputMobile" type="text" autocomplete="off"
+                    class="w-full h-9 px-3 text-xs rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--text)] placeholder-[var(--text-subtle)] focus:outline-none focus:border-[var(--border-accent)]"
+                    placeholder="Search title, #no, topic...">
             </div>
-            <div class="px-3 pb-3 border-b border-dark-700/50 bg-dark-800/50 backdrop-blur">
-                <div class="relative">
-                    <select id="sortSelect"
-                        class="w-full appearance-none bg-dark-900/50 border border-dark-600 text-gray-300 text-xs rounded-lg px-2 py-1.5 focus:ring-1 focus:ring-brand-500 focus:border-brand-500 outline-none cursor-pointer hover:bg-dark-700/50 transition-colors">
-                        <option value="DATE_NEW" selected>Date (Newest)</option>
-                        <option value="DATE_OLD">Date (Oldest)</option>
-                        <option value="PROBLEM_ASC">Problem No (Low-High)</option>
-                        <option value="PROBLEM_DESC">Problem No (High-Low)</option>
-                    </select>
-                    <div class="absolute inset-y-0 right-0 flex items-center px-2 pointer-events-none text-gray-500">
-                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7">
-                            </path>
-                        </svg>
+
+            <!-- Revision Progress Strip (Problems Mode) -->
+            <div id="progress-panel" class="px-3.5 pt-3 pb-2.5 border-b border-[var(--border)]">
+                <div class="flex items-center justify-between text-[11px] mb-1.5">
+                    <span class="font-mono uppercase tracking-[0.12em] text-[var(--text-muted)]">Revision Progress</span>
+                    <div class="flex items-center gap-2">
+                        <span id="progress-text" class="font-mono text-[var(--text)]">0 / 0</span>
+                        <button id="progressMenuBtn" type="button" class="text-[var(--text-subtle)] hover:text-[var(--primary)] transition-colors" title="Export / Import revision progress">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                        </button>
                     </div>
                 </div>
-            </div>
-            <div class="relative flex-1 min-h-0 flex flex-col">
-                <div id="sidebar-loading"
-                    class="absolute inset-0 z-20 flex flex-col items-center justify-center bg-dark-900/50 backdrop-blur-sm hidden">
-                    <svg class="animate-spin h-6 w-6 text-brand-500 mb-2" xmlns="http://www.w3.org/2000/svg" fill="none"
-                        viewBox="0 0 24 24">
-                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
-                        </circle>
-                        <path class="opacity-75" fill="currentColor"
-                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
-                        </path>
-                    </svg>
-                    <span class="text-[10px] text-gray-500 font-medium">Loading Files...</span>
+                <div class="w-full h-1.5 rounded-full bg-[var(--secondary)] overflow-hidden flex">
+                    <div id="progress-bar-revised" class="h-full transition-all duration-300" style="width:0%; background: var(--status-revised);"></div>
+                    <div id="progress-bar-review" class="h-full transition-all duration-300" style="width:0%; background: var(--status-review);"></div>
                 </div>
-                <div id="file-list"
-                    class="flex-1 overflow-y-auto overflow-x-hidden p-2 pb-12 space-y-0.5 custom-scrollbar relative"
-                    style="mask-image: linear-gradient(to bottom, black calc(100% - 40px), transparent 100%); -webkit-mask-image: linear-gradient(to bottom, black calc(100% - 40px), transparent 100%);">
+                <div class="flex items-center gap-3 mt-1.5 text-[10px] font-mono text-[var(--text-muted)]">
+                    <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full" style="background: var(--status-revised);"></span><span id="stat-revised">0</span> revised</span>
+                    <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full" style="background: var(--status-review);"></span><span id="stat-review">0</span> review</span>
+                    <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full" style="background: var(--status-star);"></span><span id="stat-starred">0</span> starred</span>
+                </div>
+            </div>
 
+            <!-- Problems Filters -->
+            <div id="problems-filters" class="px-3.5 py-2.5 border-b border-[var(--border)] space-y-2.5">
+                <!-- Language Pills -->
+                <div class="flex items-center gap-1.5 flex-wrap" id="lang-pills">
+                    <button type="button" class="pill active" data-lang="ALL">All</button>
+                    <button type="button" class="pill" data-lang="java">Java</button>
+                    <button type="button" class="pill" data-lang="python">Python</button>
+                    <span id="file-count" class="ml-auto font-mono text-[10px] px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--text-muted)]">0</span>
+                </div>
 
+                <!-- Revision Status Pills -->
+                <div class="flex items-center gap-1 flex-wrap" id="status-pills">
+                    <button type="button" class="pill active" data-status="ALL">Any</button>
+                    <button type="button" class="pill" data-status="UNSEEN">Unseen</button>
+                    <button type="button" class="pill pill-revised" data-status="revised">Revised</button>
+                    <button type="button" class="pill pill-review" data-status="review">Review</button>
+                    <button type="button" class="pill pill-star" data-status="STARRED">★</button>
+                </div>
 
-                    <div class="animate-pulse flex space-x-4 p-3">
-                        <div class="flex-1 space-y-2 py-1">
-                            <div class="h-2 bg-dark-700 rounded"></div>
-                            <div class="h-2 bg-dark-700 rounded w-3/4"></div>
+                <!-- Date Range + Sort -->
+                <div class="grid grid-cols-2 gap-1.5">
+                    <select id="dateFilterSelect" aria-label="Filter by date range"
+                        class="h-7 text-[11px] rounded-md px-2 border border-[var(--border)] bg-[var(--card)] text-[var(--text-secondary)] focus:outline-none focus:border-[var(--border-accent)] cursor-pointer">
+                        <option value="ALL">All time</option>
+                        <option value="7">Last 7 days</option>
+                        <option value="30">Last 30 days</option>
+                        <option value="90">Last 90 days</option>
+                    </select>
+                    <select id="sortSelect" aria-label="Sort problems"
+                        class="h-7 text-[11px] rounded-md px-2 border border-[var(--border)] bg-[var(--card)] text-[var(--text-secondary)] focus:outline-none focus:border-[var(--border-accent)] cursor-pointer">
+                        <option value="DATE_NEW" selected>Newest first</option>
+                        <option value="DATE_OLD">Oldest first</option>
+                        <option value="PROBLEM_ASC">LC # Low–High</option>
+                        <option value="PROBLEM_DESC">LC # High–Low</option>
+                        <option value="TITLE_ASC">Title A–Z</option>
+                        <option value="REVIEW_FIRST">Review first</option>
+                    </select>
+                </div>
+
+                <!-- Topic Drawer Toggle -->
+                <div>
+                    <div class="flex items-center justify-between">
+                        <button id="topicsToggleBtn" type="button" class="flex items-center gap-1.5 text-[11px] font-medium text-[var(--text-muted)] hover:text-[var(--text)] transition-colors">
+                            <svg id="topicsChevron" class="w-3 h-3 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                            </svg>
+                            <span>Topics <span id="selectedTopicsCount" class="font-mono text-[var(--primary)]"></span></span>
+                        </button>
+                        <div class="flex items-center gap-2">
+                            <button id="topicMatchModeBtn" type="button" class="hidden font-mono text-[10px] text-[var(--text-muted)] hover:text-[var(--primary)] transition-colors" title="Toggle ANY vs ALL topic matching">ANY</button>
+                            <button id="clearFiltersBtn" type="button" class="hidden text-[10px] font-mono text-[var(--primary)] hover:underline">Reset</button>
                         </div>
                     </div>
+
+                    <!-- Collapsible Topic Picker -->
+                    <div id="topicsDrawer" class="hidden mt-2 space-y-1.5">
+                        <input id="topicSearchInput" type="text" placeholder="Filter 74 topics..."
+                            class="w-full h-7 px-2.5 text-[11px] rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--text)] placeholder-[var(--text-subtle)] focus:outline-none focus:border-[var(--border-accent)]">
+                        <div id="topics-grid" class="flex flex-wrap gap-1 max-h-36 overflow-y-auto thin-scrollbar pr-1"></div>
+                    </div>
                 </div>
+
+                <!-- Active Filter Chips -->
+                <div id="active-chips" class="hidden flex flex-wrap gap-1 pt-0.5"></div>
+            </div>
+
+            <!-- Cheatsheet Level Filters -->
+            <div id="cheatsheet-filters" class="hidden px-3.5 py-2.5 border-b border-[var(--border)] space-y-2">
+                <div class="flex items-center justify-between text-[11px]">
+                    <span class="font-mono uppercase tracking-[0.12em] text-[var(--text-muted)]">FAANG Roadmap</span>
+                    <span id="cs-count" class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--text-muted)]">0</span>
+                </div>
+                <div class="flex items-center gap-1 flex-wrap" id="level-pills">
+                    <button type="button" class="pill active" data-level="ALL">All</button>
+                    <button type="button" class="pill" data-level="Foundations">Foundations</button>
+                    <button type="button" class="pill" data-level="Core">Core</button>
+                    <button type="button" class="pill" data-level="Intermediate">Intermediate</button>
+                    <button type="button" class="pill" data-level="Advanced">Advanced</button>
+                </div>
+            </div>
+
+            <!-- Summaries Header -->
+            <div id="summaries-header" class="hidden px-3.5 py-2.5 border-b border-[var(--border)] flex items-center justify-between text-[11px]">
+                <span class="font-mono uppercase tracking-[0.12em] text-[var(--text-muted)]">Engineering Notes</span>
+                <span id="sum-count" class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--text-muted)]">0</span>
+            </div>
+
+            <!-- File / Module List -->
+            <div class="relative flex-1 min-h-0 flex flex-col">
+                <div id="sidebar-loading" class="absolute inset-0 z-20 flex flex-col items-center justify-center backdrop-blur-sm hidden" style="background: var(--header-bg);">
+                    <svg class="animate-spin h-5 w-5 text-[var(--primary)] mb-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                    </svg>
+                    <span class="text-[11px] font-mono text-[var(--text-muted)]">Loading index...</span>
+                </div>
+                <div id="file-list" class="flex-1 overflow-y-auto overflow-x-hidden p-2 pb-10 space-y-0.5 thin-scrollbar"></div>
             </div>
         </aside>
 
-        <div id="resizer"
-            class="w-1.5 h-full bg-transparent hover:bg-brand-500/50 cursor-col-resize hidden md:block z-50 transition-colors select-none -ml-0.5 active:bg-brand-600">
-        </div>
-        <button id="menu-toggle"
-            class="fixed bottom-8 right-8 z-50 md:hidden p-3 bg-brand-600 text-white rounded-full shadow-lg shadow-brand-500/40">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
+        <!-- Resizer -->
+        <div id="resizer" class="w-1 h-full bg-transparent hover:bg-[var(--primary)]/50 cursor-col-resize hidden md:block z-50 transition-colors select-none -ml-0.5"></div>
+
+        <!-- Mobile Menu Button -->
+        <button id="menu-toggle" type="button" aria-label="Toggle file explorer"
+            class="fixed bottom-9 right-4 z-50 md:hidden w-11 h-11 rounded-full flex items-center justify-center shadow-lg transition-transform active:scale-95"
+            style="background: var(--primary); color: var(--primary-foreground);">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h10"></path>
             </svg>
         </button>
 
-        <section class="flex-1 flex flex-col min-w-0 bg-[#2d2d2d] relative">
-
-            <div class="h-10 bg-[#2d2d2d] border-b border-dark-700 flex items-center px-4 gap-3 select-none">
-                <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
-                    </path>
-                </svg>
-                <span id="active-filename" class="text-sm text-gray-300 font-mono truncate">No file selected</span>
-            </div>
-
-            <div class="flex-1 overflow-auto custom-scrollbar relative group text-sm" id="code-container">
-                <div id="empty-state"
-                    class="absolute inset-0 flex flex-col items-center justify-center text-gray-600 select-none pointer-events-none">
-                    <svg class="w-16 h-16 mb-4 opacity-20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                            d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
-                    </svg>
-                    <p class="text-lg font-medium opacity-50">Select a file from the sidebar</p>
+        <!-- Content Pane -->
+        <section class="flex-1 flex flex-col min-w-0 relative surface-code">
+            <!-- View Action Toolbar -->
+            <div id="view-toolbar" class="min-h-[48px] px-3 md:px-5 py-2 border-b border-[var(--border)] bg-[var(--bg-elevated)] flex items-center justify-between gap-2 flex-wrap shrink-0">
+                <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                    <span id="active-badge" class="hidden font-mono text-[10px] px-1.5 py-0.5 rounded bg-[var(--primary-soft)] text-[var(--primary)] border border-[var(--border-accent)] shrink-0"></span>
+                    <h2 id="active-filename" class="font-serif text-lg md:text-xl leading-tight text-[var(--text)] truncate">Select an item to revise</h2>
+                    <a id="leetcode-link" href="#" target="_blank" rel="noopener noreferrer"
+                        class="hidden items-center gap-1 font-mono text-[10px] px-2 py-0.5 rounded border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--primary)] hover:border-[var(--border-accent)] transition-colors shrink-0">
+                        <span>LeetCode</span>
+                        <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                        </svg>
+                    </a>
                 </div>
 
-                <pre class="!m-0 !bg-transparent min-h-full hidden line-numbers"
-                    id="code-pre"><code id="code-content"></code></pre>
+                <!-- Revision Controls -->
+                <div id="problem-actions" class="hidden items-center gap-1.5 flex-wrap">
+                    <button id="btn-revised" type="button" class="icon-btn" title="Mark Revised (M)">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                        <span class="hidden lg:inline">Revised</span>
+                    </button>
+                    <button id="btn-review" type="button" class="icon-btn" title="Flag Review Again (R)">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                        <span class="hidden lg:inline">Review</span>
+                    </button>
+                    <button id="btn-star" type="button" class="icon-btn icon-btn-square" title="Star problem (S)">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path></svg>
+                    </button>
+                    <button id="btn-blind" type="button" class="icon-btn" title="Blind Recall: hide code to self-test (B)">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path></svg>
+                        <span class="hidden xl:inline">Recall</span>
+                    </button>
+                    <button id="btn-notes" type="button" class="icon-btn" title="Personal revision notes (N)">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                        <span class="hidden xl:inline">Notes</span>
+                    </button>
+                    <button id="btn-copy" type="button" class="icon-btn" title="Copy code">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                        <span id="copy-label" class="hidden xl:inline">Copy</span>
+                    </button>
+                    <div class="flex items-center gap-1 pl-1 border-l border-[var(--border)]">
+                        <button id="btn-prev" type="button" class="icon-btn icon-btn-square" title="Previous (K)">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                        </button>
+                        <button id="btn-next" type="button" class="icon-btn icon-btn-square" title="Next (J)">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                        </button>
+                    </div>
+                </div>
 
-                <div id="markdown-content" class="markdown-body p-8 hidden max-w-4xl mx-auto"></div>
+                <!-- Markdown / Cheatsheet Controls -->
+                <div id="doc-actions" class="hidden items-center gap-1.5">
+                    <button id="btn-toc-toggle" type="button" class="icon-btn hidden xl:inline-flex" title="Toggle table of contents">TOC</button>
+                    <button id="btn-print" type="button" class="icon-btn" title="Print / Save PDF">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                        <span class="hidden sm:inline">Print</span>
+                    </button>
+                </div>
             </div>
 
-            <div class="h-6 bg-brand-600 text-white text-[10px] flex items-center justify-between px-3 select-none shrink-0"
-                style="background-color: #6b3fca;">
-                <div class="flex gap-4">
+            <!-- Metadata Sub-bar (Topics + Date + Quick Intuition Toggle) -->
+            <div id="problem-meta-bar" class="hidden px-3 md:px-5 py-2 border-b border-[var(--border)] bg-[var(--card)] flex items-center justify-between gap-2 flex-wrap shrink-0">
+                <div id="active-topics" class="flex items-center gap-1.5 flex-wrap"></div>
+                <div class="flex items-center gap-3 text-[11px] font-mono text-[var(--text-muted)]">
+                    <button id="intuition-toggle" type="button" class="hidden text-[var(--primary)] hover:underline">Show Intuition</button>
+                    <span id="active-date"></span>
+                </div>
+            </div>
+
+            <!-- Collapsible Personal Notes Drawer -->
+            <div id="notes-drawer" class="hidden px-3 md:px-5 py-3 border-b border-[var(--border)] bg-[var(--card)] shrink-0">
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--primary)]">Personal Revision Note (saved locally)</span>
+                    <span id="notes-saved-hint" class="font-mono text-[10px] text-[var(--text-subtle)]">Auto-saved</span>
+                </div>
+                <textarea id="notes-textarea" rows="3" placeholder="Write key intuition, edge cases, complexity, or what tripped you up..."
+                    class="w-full p-2.5 text-xs rounded-lg border border-[var(--border)] bg-[var(--bg)] text-[var(--text)] placeholder-[var(--text-subtle)] focus:outline-none focus:border-[var(--border-accent)] resize-y font-sans leading-relaxed"></textarea>
+            </div>
+
+            <!-- Scrollable Content Area + Optional Right TOC -->
+            <div class="flex-1 min-h-0 flex overflow-hidden relative">
+                <div class="flex-1 overflow-auto custom-scrollbar relative" id="code-container">
+                    <!-- Empty / Welcome State -->
+                    <div id="empty-state" class="min-h-full flex flex-col items-center justify-center p-8 text-center">
+                        <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--primary)] mb-3">Personal Knowledge Base</p>
+                        <h3 class="font-serif text-4xl md:text-5xl font-normal text-[var(--text)] mb-3 tracking-tight">Revise sharply, <span class="italic">not endlessly.</span></h3>
+                        <p class="text-sm text-[var(--text-muted)] max-w-md mb-6 leading-relaxed">
+                            Filter your <span id="welcome-total" class="font-mono text-[var(--text)]">273</span> DSA solutions by topic, language, and mastery — or jump straight into the Basic-to-Advanced FAANG Cheatsheet.
+                        </p>
+                        <div class="flex items-center gap-2.5 flex-wrap justify-center">
+                            <button id="welcome-random" type="button" class="px-4 py-2 rounded-lg text-xs font-medium cursor-pointer transition-opacity hover:opacity-90"
+                                style="background: var(--primary); color: var(--primary-foreground);">Drill a Random Problem</button>
+                            <button id="welcome-cheatsheet" type="button" class="px-4 py-2 rounded-lg text-xs font-medium border border-[var(--border-strong)] text-[var(--text)] hover:bg-[var(--secondary)] cursor-pointer transition-colors">Open FAANG Cheatsheet</button>
+                        </div>
+                        <p class="mt-6 font-mono text-[11px] text-[var(--text-subtle)]">Press <kbd class="px-1.5 py-0.5 rounded border border-[var(--border)]">/</kbd> to search · <kbd class="px-1.5 py-0.5 rounded border border-[var(--border)]">?</kbd> for shortcuts</p>
+                    </div>
+
+                    <!-- Extracted Quick Intuition Panel -->
+                    <div id="intuition-panel" class="hidden mx-3 md:mx-6 mt-4 p-4 rounded-lg border border-[var(--border-accent)] bg-[var(--card)]">
+                        <div class="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--primary)] mb-1.5">Extracted Intuition / Dry Run</div>
+                        <pre id="intuition-text" class="text-xs font-mono text-[var(--text-secondary)] whitespace-pre-wrap leading-relaxed m-0"></pre>
+                    </div>
+
+                    <!-- Code View + Blind Recall Overlay -->
+                    <div id="code-wrapper" class="relative hidden min-h-full">
+                        <pre class="!m-0 !bg-transparent min-h-full line-numbers" id="code-pre"><code id="code-content"></code></pre>
+                        <div id="blind-overlay" class="hidden absolute inset-0 z-20 flex flex-col items-center justify-center p-6 text-center backdrop-blur-[2px]">
+                            <div class="surface-card rounded-xl p-6 max-w-sm shadow-xl">
+                                <p class="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--primary)] mb-2">Blind Recall Mode</p>
+                                <p class="text-sm text-[var(--text-secondary)] mb-4">State the approach, time/space complexity, and edge cases out loud before revealing the code.</p>
+                                <button id="btn-reveal" type="button" class="px-4 py-2 rounded-lg text-xs font-medium cursor-pointer"
+                                    style="background: var(--primary); color: var(--primary-foreground);">Reveal Solution (Space)</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Markdown / Cheatsheet View -->
+                    <div id="markdown-wrapper" class="hidden px-5 md:px-10 py-8 max-w-4xl mx-auto">
+                        <div id="doc-meta-banner" class="hidden mb-6 pb-5 border-b border-[var(--border)]"></div>
+                        <article id="markdown-content" class="editorial-prose"></article>
+                    </div>
+                </div>
+
+                <!-- Right TOC (Cheatsheet & Summaries on wide screens) -->
+                <aside id="doc-toc" class="hidden xl:hidden w-60 shrink-0 border-l border-[var(--border)] bg-[var(--bg-elevated)] p-4 overflow-y-auto thin-scrollbar">
+                    <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)] mb-3">On this page</div>
+                    <nav id="toc-list" class="space-y-1.5 text-xs"></nav>
+                </aside>
+            </div>
+
+            <!-- Footer Status Bar -->
+            <footer class="h-7 px-3 md:px-4 border-t border-[var(--border)] bg-[var(--bg-elevated)] text-[10px] font-mono text-[var(--text-muted)] flex items-center justify-between select-none shrink-0">
+                <div class="flex items-center gap-3">
                     <span>UTF-8</span>
-                    <span id="lang-indicator">NONE</span>
+                    <span id="lang-indicator" class="text-[var(--primary)]">READY</span>
+                    <span class="hidden sm:inline text-[var(--text-subtle)]">J/K nav · M revised · R review · B recall · ? help</span>
                 </div>
-                <div class="flex font-semibold gap-2 opacity-80 hover:opacity-100 transition-opacity">
-                    Made with <span class="text-red-300">❤</span> by A:D
+                <div class="flex items-center gap-2">
+                    <span class="hidden sm:inline text-[var(--text-subtle)]">Codex</span>
+                    <span>by <a href="https://thisdarshiii.in" target="_blank" rel="noopener noreferrer" class="editorial-link text-[var(--text)] hover:text-[var(--primary)]">Darshan Aguru</a></span>
                 </div>
-            </div>
-
+            </footer>
         </section>
     </main>
 
+    <!-- Progress Export/Import Modal -->
+    <div id="progress-modal" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4" style="background: var(--backdrop);">
+        <div class="surface-card rounded-xl w-full max-w-md p-5 shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="font-serif text-2xl text-[var(--text)]">Revision Data</h3>
+                <button id="close-progress-modal" type="button" class="icon-btn icon-btn-square">✕</button>
+            </div>
+            <p class="text-xs text-[var(--text-muted)] mb-4">All progress, stars, and notes are stored locally in your browser. Export a backup JSON or restore one anytime.</p>
+            <div class="flex flex-wrap gap-2 mb-4">
+                <button id="export-progress-btn" type="button" class="px-3.5 py-2 rounded-lg text-xs font-medium cursor-pointer" style="background: var(--primary); color: var(--primary-foreground);">Export JSON</button>
+                <label class="px-3.5 py-2 rounded-lg text-xs font-medium border border-[var(--border-strong)] text-[var(--text)] hover:bg-[var(--secondary)] cursor-pointer">
+                    Import JSON
+                    <input id="import-progress-input" type="file" accept="application/json" class="hidden">
+                </label>
+                <button id="reset-progress-btn" type="button" class="px-3.5 py-2 rounded-lg text-xs font-medium border border-[var(--border)] text-red-400 hover:bg-[var(--secondary)] cursor-pointer ml-auto">Clear All</button>
+            </div>
+            <div id="progress-modal-msg" class="text-[11px] font-mono text-[var(--status-revised)] min-h-[16px]"></div>
+        </div>
+    </div>
+
+    <!-- Keyboard Shortcuts Modal -->
+    <div id="shortcuts-modal" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4" style="background: var(--backdrop);">
+        <div class="surface-card rounded-xl w-full max-w-sm p-5 shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="font-serif text-2xl text-[var(--text)]">Keyboard Shortcuts</h3>
+                <button id="close-shortcuts-modal" type="button" class="icon-btn icon-btn-square">✕</button>
+            </div>
+            <div class="space-y-2 text-xs">
+                <div class="flex justify-between py-1 border-b border-[var(--border)]"><span class="text-[var(--text-muted)]">Focus search</span><kbd class="font-mono text-[var(--text)]">/ or ⌘K</kbd></div>
+                <div class="flex justify-between py-1 border-b border-[var(--border)]"><span class="text-[var(--text-muted)]">Switch mode</span><kbd class="font-mono text-[var(--text)]">1 / 2 / 3</kbd></div>
+                <div class="flex justify-between py-1 border-b border-[var(--border)]"><span class="text-[var(--text-muted)]">Next / Previous item</span><kbd class="font-mono text-[var(--text)]">J / K</kbd></div>
+                <div class="flex justify-between py-1 border-b border-[var(--border)]"><span class="text-[var(--text-muted)]">Toggle Revised</span><kbd class="font-mono text-[var(--text)]">M</kbd></div>
+                <div class="flex justify-between py-1 border-b border-[var(--border)]"><span class="text-[var(--text-muted)]">Toggle Review Again</span><kbd class="font-mono text-[var(--text)]">R</kbd></div>
+                <div class="flex justify-between py-1 border-b border-[var(--border)]"><span class="text-[var(--text-muted)]">Toggle Star</span><kbd class="font-mono text-[var(--text)]">S</kbd></div>
+                <div class="flex justify-between py-1 border-b border-[var(--border)]"><span class="text-[var(--text-muted)]">Blind Recall (hide code)</span><kbd class="font-mono text-[var(--text)]">B</kbd></div>
+                <div class="flex justify-between py-1 border-b border-[var(--border)]"><span class="text-[var(--text-muted)]">Reveal solution</span><kbd class="font-mono text-[var(--text)]">Space</kbd></div>
+                <div class="flex justify-between py-1"><span class="text-[var(--text-muted)]">Toggle personal notes</span><kbd class="font-mono text-[var(--text)]">N</kbd></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Prism.js -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
-    <script
-        src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
-    <script
-        src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/toolbar/prism-toolbar.min.js"></script>
-    <script
-        src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.js"></script>
 
     <script src="./assets/app.js" type="module"></script>
 </body>

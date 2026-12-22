@@ -88,10 +88,11 @@ let shouldBuildCss = true;
 if (changedFiles) {
     const cssOrHtml = changedFiles.some(f =>
         f === 'assets/input.css' ||
+        f === 'assets/app.js' ||
         f.endsWith('.html')
     );
     if (!cssOrHtml) {
-        console.log('No CSS/HTML changes detected. Skipping CSS build.');
+        console.log('No CSS/HTML/JS changes detected. Skipping CSS build.');
         shouldBuildCss = false;
     }
 } else {

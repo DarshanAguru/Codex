@@ -5,6 +5,128 @@
     "size": 14059,
     "created": "2026-04-13T16:35:11.048Z",
     "modified": "2026-04-13T16:54:59.752Z",
+    "toc": [
+      {
+        "level": 2,
+        "text": "1. Core Architecture & Fundamentals",
+        "slug": "1-core-architecture-fundamentals"
+      },
+      {
+        "level": 3,
+        "text": "ASGI vs WSGI",
+        "slug": "asgi-vs-wsgi"
+      },
+      {
+        "level": 3,
+        "text": "Basic Application & Uvicorn Configuration",
+        "slug": "basic-application-uvicorn-configuration"
+      },
+      {
+        "level": 2,
+        "text": "2. Advanced Routing, Parameters & Validation",
+        "slug": "2-advanced-routing-parameters-validation"
+      },
+      {
+        "level": 3,
+        "text": "Request Components",
+        "slug": "request-components"
+      },
+      {
+        "level": 3,
+        "text": "Boundaries: Pydantic Schemas vs DB ORM Models",
+        "slug": "boundaries-pydantic-schemas-vs-db-orm-models"
+      },
+      {
+        "level": 2,
+        "text": "3. The Power of Dependency Injection (DI)",
+        "slug": "3-the-power-of-dependency-injection-di"
+      },
+      {
+        "level": 3,
+        "text": "Database Sessions Strategy",
+        "slug": "database-sessions-strategy"
+      },
+      {
+        "level": 3,
+        "text": "Chaining Dependencies (The Auth Pipeline)",
+        "slug": "chaining-dependencies-the-auth-pipeline"
+      },
+      {
+        "level": 2,
+        "text": "4. Middleware, Interceptors & Compression",
+        "slug": "4-middleware-interceptors-compression"
+      },
+      {
+        "level": 3,
+        "text": "Crucial Built-in Middlewares",
+        "slug": "crucial-built-in-middlewares"
+      },
+      {
+        "level": 3,
+        "text": "Custom Middleware (Metrics, Logging & State Injection)",
+        "slug": "custom-middleware-metrics-logging-state-injection"
+      },
+      {
+        "level": 2,
+        "text": "5. Streaming, File Handling & Background Tasks",
+        "slug": "5-streaming-file-handling-background-tasks"
+      },
+      {
+        "level": 3,
+        "text": "High-Performance StreamingResponse",
+        "slug": "high-performance-streamingresponse"
+      },
+      {
+        "level": 3,
+        "text": "Background Tasks (Fire and Forget)",
+        "slug": "background-tasks-fire-and-forget"
+      },
+      {
+        "level": 2,
+        "text": "6. Architecture Mapping: Monolith vs Microservices",
+        "slug": "6-architecture-mapping-monolith-vs-microservices"
+      },
+      {
+        "level": 3,
+        "text": "The Modular Monolith (Scaling with APIRouter)",
+        "slug": "the-modular-monolith-scaling-with-apirouter"
+      },
+      {
+        "level": 3,
+        "text": "Transitioning to Microservices",
+        "slug": "transitioning-to-microservices"
+      },
+      {
+        "level": 2,
+        "text": "7. Deep Senior \"Gotchas\" & Best Practices",
+        "slug": "7-deep-senior-gotchas-best-practices"
+      },
+      {
+        "level": 2,
+        "text": "8. Production-Grade Lifecycle & Engineering",
+        "slug": "8-production-grade-lifecycle-engineering"
+      },
+      {
+        "level": 3,
+        "text": "Advanced Lifespan Events (Startup / Shutdown)",
+        "slug": "advanced-lifespan-events-startup-shutdown"
+      },
+      {
+        "level": 3,
+        "text": "Global Exception Interception",
+        "slug": "global-exception-interception"
+      },
+      {
+        "level": 3,
+        "text": "Expert Functional Testing (Dependency Overriding)",
+        "slug": "expert-functional-testing-dependency-overriding"
+      },
+      {
+        "level": 3,
+        "text": "Rate Limiting & Throttling",
+        "slug": "rate-limiting-throttling"
+      }
+    ],
     "type": "file"
   },
   {
@@ -13,6 +135,218 @@
     "size": 11446,
     "created": "2026-02-16T10:55:40.659Z",
     "modified": "2026-02-16T10:55:40.659Z",
+    "toc": [
+      {
+        "level": 2,
+        "text": "1. Core Java Concepts",
+        "slug": "1-core-java-concepts"
+      },
+      {
+        "level": 3,
+        "text": "OOPS Concepts (Real-world Analogies)",
+        "slug": "oops-concepts-real-world-analogies"
+      },
+      {
+        "level": 3,
+        "text": "Class Loaders",
+        "slug": "class-loaders"
+      },
+      {
+        "level": 3,
+        "text": "String Immutability",
+        "slug": "string-immutability"
+      },
+      {
+        "level": 3,
+        "text": "StringBuffer vs StringBuilder",
+        "slug": "stringbuffer-vs-stringbuilder"
+      },
+      {
+        "level": 3,
+        "text": "Exception Handling",
+        "slug": "exception-handling"
+      },
+      {
+        "level": 3,
+        "text": "Copying Objects",
+        "slug": "copying-objects"
+      },
+      {
+        "level": 2,
+        "text": "2. Collections Framework",
+        "slug": "2-collections-framework"
+      },
+      {
+        "level": 3,
+        "text": "List",
+        "slug": "list"
+      },
+      {
+        "level": 3,
+        "text": "Set (Unique Elements)",
+        "slug": "set-unique-elements"
+      },
+      {
+        "level": 3,
+        "text": "Map (Key-Value)",
+        "slug": "map-key-value"
+      },
+      {
+        "level": 3,
+        "text": "Fail-Fast vs Fail-Safe",
+        "slug": "fail-fast-vs-fail-safe"
+      },
+      {
+        "level": 2,
+        "text": "3. Multithreading & Concurrency",
+        "slug": "3-multithreading-concurrency"
+      },
+      {
+        "level": 3,
+        "text": "Creating Threads",
+        "slug": "creating-threads"
+      },
+      {
+        "level": 3,
+        "text": "Volatile Keyword",
+        "slug": "volatile-keyword"
+      },
+      {
+        "level": 3,
+        "text": "Synchronization",
+        "slug": "synchronization"
+      },
+      {
+        "level": 3,
+        "text": "Executor Framework (Java 5+)",
+        "slug": "executor-framework-java-5"
+      },
+      {
+        "level": 3,
+        "text": "CompletableFuture (Java 8+)",
+        "slug": "completablefuture-java-8"
+      },
+      {
+        "level": 2,
+        "text": "4. Java 8 Features (Crucial for Interviews)",
+        "slug": "4-java-8-features-crucial-for-interviews"
+      },
+      {
+        "level": 3,
+        "text": "Lambda Expressions",
+        "slug": "lambda-expressions"
+      },
+      {
+        "level": 3,
+        "text": "Functional Interfaces",
+        "slug": "functional-interfaces"
+      },
+      {
+        "level": 3,
+        "text": "Stream API",
+        "slug": "stream-api"
+      },
+      {
+        "level": 3,
+        "text": "Method References (::)",
+        "slug": "method-references"
+      },
+      {
+        "level": 3,
+        "text": "Optional Class",
+        "slug": "optional-class"
+      },
+      {
+        "level": 2,
+        "text": "5. Memory Management",
+        "slug": "5-memory-management"
+      },
+      {
+        "level": 3,
+        "text": "Stack vs Heap",
+        "slug": "stack-vs-heap"
+      },
+      {
+        "level": 3,
+        "text": "Garbage Collection (GC)",
+        "slug": "garbage-collection-gc"
+      },
+      {
+        "level": 2,
+        "text": "6. Design Patterns (Quick Revise)",
+        "slug": "6-design-patterns-quick-revise"
+      },
+      {
+        "level": 3,
+        "text": "Creational",
+        "slug": "creational"
+      },
+      {
+        "level": 3,
+        "text": "Structural",
+        "slug": "structural"
+      },
+      {
+        "level": 3,
+        "text": "Behavioral",
+        "slug": "behavioral"
+      },
+      {
+        "level": 2,
+        "text": "7. Common Snippets",
+        "slug": "7-common-snippets"
+      },
+      {
+        "level": 3,
+        "text": "Comparator (Custom Sort)",
+        "slug": "comparator-custom-sort"
+      },
+      {
+        "level": 3,
+        "text": "Remove Duplicates from List",
+        "slug": "remove-duplicates-from-list"
+      },
+      {
+        "level": 2,
+        "text": "8. Advanced Java Concepts (Senior Level)",
+        "slug": "8-advanced-java-concepts-senior-level"
+      },
+      {
+        "level": 3,
+        "text": "JVM Deep Dive",
+        "slug": "jvm-deep-dive"
+      },
+      {
+        "level": 3,
+        "text": "Advanced Garbage Collection (GC)",
+        "slug": "advanced-garbage-collection-gc"
+      },
+      {
+        "level": 3,
+        "text": "Concurrency Advanced",
+        "slug": "concurrency-advanced"
+      },
+      {
+        "level": 3,
+        "text": "Modern Java Features (Java 11 - 21)",
+        "slug": "modern-java-features-java-11---21"
+      },
+      {
+        "level": 3,
+        "text": "Advanced Collections",
+        "slug": "advanced-collections"
+      },
+      {
+        "level": 3,
+        "text": "System Design & Performance",
+        "slug": "system-design-performance"
+      },
+      {
+        "level": 3,
+        "text": "Senior Interview Questions",
+        "slug": "senior-interview-questions"
+      }
+    ],
     "type": "file"
   },
   {
@@ -21,6 +355,193 @@
     "size": 14398,
     "created": "2026-04-13T16:28:33.247Z",
     "modified": "2026-04-13T16:33:50.861Z",
+    "toc": [
+      {
+        "level": 2,
+        "text": "1. Core Python Concepts & At A Glance",
+        "slug": "1-core-python-concepts-at-a-glance"
+      },
+      {
+        "level": 3,
+        "text": "Python Philosophy & Execution",
+        "slug": "python-philosophy-execution"
+      },
+      {
+        "level": 3,
+        "text": "Memory Management & Garbage Collection",
+        "slug": "memory-management-garbage-collection"
+      },
+      {
+        "level": 2,
+        "text": "2. Functions, Closures, and Decorators",
+        "slug": "2-functions-closures-and-decorators"
+      },
+      {
+        "level": 3,
+        "text": "First-Class Functions & Closures",
+        "slug": "first-class-functions-closures"
+      },
+      {
+        "level": 3,
+        "text": "Decorators",
+        "slug": "decorators"
+      },
+      {
+        "level": 3,
+        "text": "Context Managers (with statement)",
+        "slug": "context-managers-with-statement"
+      },
+      {
+        "level": 3,
+        "text": "Generators & Iterators",
+        "slug": "generators-iterators"
+      },
+      {
+        "level": 2,
+        "text": "3. Concurrency, Parallelism & The GIL (Critical for Seniors)",
+        "slug": "3-concurrency-parallelism-the-gil-critical-for-seniors"
+      },
+      {
+        "level": 3,
+        "text": "The GIL (Global Interpreter Lock)",
+        "slug": "the-gil-global-interpreter-lock"
+      },
+      {
+        "level": 3,
+        "text": "Threading (threading / concurrent.futures.ThreadPoolExecutor)",
+        "slug": "threading-threading-concurrentfuturesthreadpoolexecutor"
+      },
+      {
+        "level": 3,
+        "text": "Multiprocessing (multiprocessing / concurrent.futures.ProcessPoolExecutor)",
+        "slug": "multiprocessing-multiprocessing-concurrentfuturesprocesspoolexecutor"
+      },
+      {
+        "level": 3,
+        "text": "Asyncio (async / await)",
+        "slug": "asyncio-async-await"
+      },
+      {
+        "level": 2,
+        "text": "4. Object-Oriented Deep Dive & Metaprogramming",
+        "slug": "4-object-oriented-deep-dive-metaprogramming"
+      },
+      {
+        "level": 3,
+        "text": "Dunder (Magic) Methods",
+        "slug": "dunder-magic-methods"
+      },
+      {
+        "level": 3,
+        "text": "MRO (Method Resolution Order) & super()",
+        "slug": "mro-method-resolution-order-super"
+      },
+      {
+        "level": 3,
+        "text": "Abstract Base Classes (ABC)",
+        "slug": "abstract-base-classes-abc"
+      },
+      {
+        "level": 3,
+        "text": "Metaclasses",
+        "slug": "metaclasses"
+      },
+      {
+        "level": 3,
+        "text": "Descriptor Protocol",
+        "slug": "descriptor-protocol"
+      },
+      {
+        "level": 2,
+        "text": "5. Type Hinting & Validation (Modern Python)",
+        "slug": "5-type-hinting-validation-modern-python"
+      },
+      {
+        "level": 3,
+        "text": "Typing Module (PEP 484)",
+        "slug": "typing-module-pep-484"
+      },
+      {
+        "level": 3,
+        "text": "Data Classes (@dataclass)",
+        "slug": "data-classes-dataclass"
+      },
+      {
+        "level": 3,
+        "text": "Pydantic Models (Industry Standard)",
+        "slug": "pydantic-models-industry-standard"
+      },
+      {
+        "level": 2,
+        "text": "6. Packages, Modules & Packaging",
+        "slug": "6-packages-modules-packaging"
+      },
+      {
+        "level": 3,
+        "text": "Creating a Package",
+        "slug": "creating-a-package"
+      },
+      {
+        "level": 3,
+        "text": "Modern Packaging (pyproject.toml)",
+        "slug": "modern-packaging-pyprojecttoml"
+      },
+      {
+        "level": 2,
+        "text": "7. Data Science Ecosystem (NumPy, Pandas, Plotting)",
+        "slug": "7-data-science-ecosystem-numpy-pandas-plotting"
+      },
+      {
+        "level": 3,
+        "text": "NumPy (numpy)",
+        "slug": "numpy-numpy"
+      },
+      {
+        "level": 3,
+        "text": "Pandas (pandas)",
+        "slug": "pandas-pandas"
+      },
+      {
+        "level": 3,
+        "text": "Visualization (Matplotlib & Ecosystem)",
+        "slug": "visualization-matplotlib-ecosystem"
+      },
+      {
+        "level": 2,
+        "text": "8. Senior Interview \"Gotchas\" & Common Questions",
+        "slug": "8-senior-interview-gotchas-common-questions"
+      },
+      {
+        "level": 2,
+        "text": "9. Algorithms, Data Structures & Built-in Modules",
+        "slug": "9-algorithms-data-structures-built-in-modules"
+      },
+      {
+        "level": 3,
+        "text": "Specialized Collections (collections)",
+        "slug": "specialized-collections-collections"
+      },
+      {
+        "level": 3,
+        "text": "Heap Queue (heapq - Priority Queue)",
+        "slug": "heap-queue-heapq---priority-queue"
+      },
+      {
+        "level": 3,
+        "text": "Binary Search (bisect)",
+        "slug": "binary-search-bisect"
+      },
+      {
+        "level": 3,
+        "text": "Regular Expressions (re)",
+        "slug": "regular-expressions-re"
+      },
+      {
+        "level": 3,
+        "text": "Essential Standard Library Gems",
+        "slug": "essential-standard-library-gems"
+      }
+    ],
     "type": "file"
   },
   {
@@ -29,6 +550,158 @@
     "size": 6455,
     "created": "2026-02-16T10:55:40.659Z",
     "modified": "2026-02-16T10:55:40.660Z",
+    "toc": [
+      {
+        "level": 2,
+        "text": "1. Core Architecture (Under the Hood)",
+        "slug": "1-core-architecture-under-the-hood"
+      },
+      {
+        "level": 3,
+        "text": "Virtual DOM vs Real DOM",
+        "slug": "virtual-dom-vs-real-dom"
+      },
+      {
+        "level": 3,
+        "text": "Rendering Phases",
+        "slug": "rendering-phases"
+      },
+      {
+        "level": 2,
+        "text": "2. Essential Hooks (Deep Dive)",
+        "slug": "2-essential-hooks-deep-dive"
+      },
+      {
+        "level": 3,
+        "text": "useState",
+        "slug": "usestate"
+      },
+      {
+        "level": 3,
+        "text": "useEffect vs useLayoutEffect",
+        "slug": "useeffect-vs-uselayouteffect"
+      },
+      {
+        "level": 3,
+        "text": "useMemo vs useCallback",
+        "slug": "usememo-vs-usecallback"
+      },
+      {
+        "level": 3,
+        "text": "useReducer",
+        "slug": "usereducer"
+      },
+      {
+        "level": 3,
+        "text": "useRef",
+        "slug": "useref"
+      },
+      {
+        "level": 2,
+        "text": "3. Advanced Patterns",
+        "slug": "3-advanced-patterns"
+      },
+      {
+        "level": 3,
+        "text": "Higher-Order Components (HOC)",
+        "slug": "higher-order-components-hoc"
+      },
+      {
+        "level": 3,
+        "text": "Render Props",
+        "slug": "render-props"
+      },
+      {
+        "level": 3,
+        "text": "Compound Components",
+        "slug": "compound-components"
+      },
+      {
+        "level": 3,
+        "text": "Custom Hooks",
+        "slug": "custom-hooks"
+      },
+      {
+        "level": 2,
+        "text": "4. Performance Optimization",
+        "slug": "4-performance-optimization"
+      },
+      {
+        "level": 3,
+        "text": "React.memo",
+        "slug": "reactmemo"
+      },
+      {
+        "level": 3,
+        "text": "Code Splitting (Lazy Loading)",
+        "slug": "code-splitting-lazy-loading"
+      },
+      {
+        "level": 3,
+        "text": "Virtualization",
+        "slug": "virtualization"
+      },
+      {
+        "level": 2,
+        "text": "5. State Management",
+        "slug": "5-state-management"
+      },
+      {
+        "level": 3,
+        "text": "Context API",
+        "slug": "context-api"
+      },
+      {
+        "level": 3,
+        "text": "Redux (Toolkit)",
+        "slug": "redux-toolkit"
+      },
+      {
+        "level": 3,
+        "text": "Zustand",
+        "slug": "zustand"
+      },
+      {
+        "level": 2,
+        "text": "6. React 18+ Features",
+        "slug": "6-react-18-features"
+      },
+      {
+        "level": 3,
+        "text": "Concurrent Mode",
+        "slug": "concurrent-mode"
+      },
+      {
+        "level": 3,
+        "text": "Suspense for Data Fetching",
+        "slug": "suspense-for-data-fetching"
+      },
+      {
+        "level": 3,
+        "text": "Server Components (RSC)",
+        "slug": "server-components-rsc"
+      },
+      {
+        "level": 2,
+        "text": "7. Testing (React Testing Library)",
+        "slug": "7-testing-react-testing-library"
+      },
+      {
+        "level": 3,
+        "text": "Philosophy",
+        "slug": "philosophy"
+      },
+      {
+        "level": 3,
+        "text": "Common Queries",
+        "slug": "common-queries"
+      },
+      {
+        "level": 2,
+        "text": "8. Senior Interview Questions",
+        "slug": "8-senior-interview-questions"
+      }
+    ],
     "type": "file"
   },
   {
@@ -37,6 +710,123 @@
     "size": 8394,
     "created": "2026-02-16T10:55:40.660Z",
     "modified": "2026-02-16T10:55:40.660Z",
+    "toc": [
+      {
+        "level": 2,
+        "text": "1. Core Architecture",
+        "slug": "1-core-architecture"
+      },
+      {
+        "level": 3,
+        "text": "Old Architecture (The Bridge)",
+        "slug": "old-architecture-the-bridge"
+      },
+      {
+        "level": 3,
+        "text": "New Architecture (Fabric & TurboModules)",
+        "slug": "new-architecture-fabric-turbomodules"
+      },
+      {
+        "level": 2,
+        "text": "2. Performance Optimization",
+        "slug": "2-performance-optimization"
+      },
+      {
+        "level": 3,
+        "text": "FlatList Optimization",
+        "slug": "flatlist-optimization"
+      },
+      {
+        "level": 3,
+        "text": "Memoization",
+        "slug": "memoization"
+      },
+      {
+        "level": 3,
+        "text": "Image Optimization",
+        "slug": "image-optimization"
+      },
+      {
+        "level": 2,
+        "text": "3. Essential Hooks Checklist",
+        "slug": "3-essential-hooks-checklist"
+      },
+      {
+        "level": 2,
+        "text": "4. Navigation (React Navigation 6+)",
+        "slug": "4-navigation-react-navigation-6"
+      },
+      {
+        "level": 3,
+        "text": "Stack Navigator",
+        "slug": "stack-navigator"
+      },
+      {
+        "level": 3,
+        "text": "Passing Data",
+        "slug": "passing-data"
+      },
+      {
+        "level": 2,
+        "text": "5. State Management snippets",
+        "slug": "5-state-management-snippets"
+      },
+      {
+        "level": 3,
+        "text": "Redux Toolkit (Modern)",
+        "slug": "redux-toolkit-modern"
+      },
+      {
+        "level": 3,
+        "text": "Context API (Simpler global state)",
+        "slug": "context-api-simpler-global-state"
+      },
+      {
+        "level": 2,
+        "text": "6. Common Interview Questions",
+        "slug": "6-common-interview-questions"
+      },
+      {
+        "level": 2,
+        "text": "Code Snippet: Custom Hook for API",
+        "slug": "code-snippet-custom-hook-for-api"
+      },
+      {
+        "level": 2,
+        "text": "7. Advanced React Native Concepts (Senior Level)",
+        "slug": "7-advanced-react-native-concepts-senior-level"
+      },
+      {
+        "level": 3,
+        "text": "New Architecture Deep Dive",
+        "slug": "new-architecture-deep-dive"
+      },
+      {
+        "level": 3,
+        "text": "Advanced Performance Optimization",
+        "slug": "advanced-performance-optimization"
+      },
+      {
+        "level": 3,
+        "text": "Bridging Native Modules",
+        "slug": "bridging-native-modules"
+      },
+      {
+        "level": 3,
+        "text": "Animations (60 FPS)",
+        "slug": "animations-60-fps"
+      },
+      {
+        "level": 3,
+        "text": "CI/CD & OTA Updates",
+        "slug": "cicd-ota-updates"
+      },
+      {
+        "level": 3,
+        "text": "Senior Interview Questions",
+        "slug": "senior-interview-questions"
+      }
+    ],
     "type": "file"
   },
   {
@@ -45,6 +835,153 @@
     "size": 8978,
     "created": "2026-02-16T10:55:40.660Z",
     "modified": "2026-02-16T10:55:40.660Z",
+    "toc": [
+      {
+        "level": 2,
+        "text": "1. Fundamentals",
+        "slug": "1-fundamentals"
+      },
+      {
+        "level": 3,
+        "text": "What is Spring Boot?",
+        "slug": "what-is-spring-boot"
+      },
+      {
+        "level": 3,
+        "text": "@SpringBootApplication",
+        "slug": "springbootapplication"
+      },
+      {
+        "level": 2,
+        "text": "2. Important Annotations",
+        "slug": "2-important-annotations"
+      },
+      {
+        "level": 3,
+        "text": "Stereotype Annotations",
+        "slug": "stereotype-annotations"
+      },
+      {
+        "level": 3,
+        "text": "Dependency Injection",
+        "slug": "dependency-injection"
+      },
+      {
+        "level": 3,
+        "text": "Request Mapping",
+        "slug": "request-mapping"
+      },
+      {
+        "level": 2,
+        "text": "3. Spring Concepts Deep Dive",
+        "slug": "3-spring-concepts-deep-dive"
+      },
+      {
+        "level": 3,
+        "text": "Spring Bean Lifecycle",
+        "slug": "spring-bean-lifecycle"
+      },
+      {
+        "level": 3,
+        "text": "Dependency Injection Types",
+        "slug": "dependency-injection-types"
+      },
+      {
+        "level": 3,
+        "text": "Spring AOP (Aspect Oriented Programming)",
+        "slug": "spring-aop-aspect-oriented-programming"
+      },
+      {
+        "level": 2,
+        "text": "4. Database & JPA",
+        "slug": "4-database-jpa"
+      },
+      {
+        "level": 3,
+        "text": "JPA vs Hibernate",
+        "slug": "jpa-vs-hibernate"
+      },
+      {
+        "level": 3,
+        "text": "N+1 Problem",
+        "slug": "n1-problem"
+      },
+      {
+        "level": 3,
+        "text": "Fetch Types",
+        "slug": "fetch-types"
+      },
+      {
+        "level": 2,
+        "text": "5. Standard Architecture Snippet",
+        "slug": "5-standard-architecture-snippet"
+      },
+      {
+        "level": 3,
+        "text": "1. Controller Layer",
+        "slug": "1-controller-layer"
+      },
+      {
+        "level": 3,
+        "text": "2. Service Layer (Business Logic)",
+        "slug": "2-service-layer-business-logic"
+      },
+      {
+        "level": 3,
+        "text": "3. Application Properties (application.properties)",
+        "slug": "3-application-properties-applicationproperties"
+      },
+      {
+        "level": 2,
+        "text": "6. Common Interview Questions",
+        "slug": "6-common-interview-questions"
+      },
+      {
+        "level": 2,
+        "text": "7. Advanced Spring Boot Concepts (Senior Level)",
+        "slug": "7-advanced-spring-boot-concepts-senior-level"
+      },
+      {
+        "level": 3,
+        "text": "Spring Boot Internals",
+        "slug": "spring-boot-internals"
+      },
+      {
+        "level": 3,
+        "text": "Advanced Bean Scopes",
+        "slug": "advanced-bean-scopes"
+      },
+      {
+        "level": 3,
+        "text": "Transaction Management (Deep Dive)",
+        "slug": "transaction-management-deep-dive"
+      },
+      {
+        "level": 3,
+        "text": "Spring Security (OAuth2 & JWT)",
+        "slug": "spring-security-oauth2-jwt"
+      },
+      {
+        "level": 3,
+        "text": "Microservices Patterns with Spring Cloud",
+        "slug": "microservices-patterns-with-spring-cloud"
+      },
+      {
+        "level": 3,
+        "text": "Testing Strategies (Senior Level)",
+        "slug": "testing-strategies-senior-level"
+      },
+      {
+        "level": 3,
+        "text": "Performance Tuning & Best Practices",
+        "slug": "performance-tuning-best-practices"
+      },
+      {
+        "level": 3,
+        "text": "Senior Interview Questions",
+        "slug": "senior-interview-questions"
+      }
+    ],
     "type": "file"
   }
 ]

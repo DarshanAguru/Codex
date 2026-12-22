@@ -1,672 +1,1428 @@
-
 document.addEventListener("DOMContentLoaded", () => {
-    const CONFIG = {
-        githubUser: "DarshanAguru",
-        githubRepo: "Codex",
-        githubFolder: "dsa",
-        themeKey: "codex-theme"
+    const STORAGE = {
+        theme: "codex-theme",
+        revision: "codex_revision_v1",
+        filesCache: "codex_files_index",
+        summariesCache: "codex_summaries_index",
+        cheatsheetCache: "codex_cheatsheet_index"
     };
 
-    let state = {
-        dataSource: 'HOST',
+    const state = {
+        currentMode: "CODE", // 'CODE' | 'SUMMARY' | 'CHEATSHEET'
         allFiles: [],
-        currentFile: null,
-        isLoading: false,
-        sortMode: 'DATE_NEW',
-        currentMode: 'CODE', // 'CODE' or 'SUMMARY'
-        summaries: []
+        filteredFiles: [],
+        summaries: [],
+        filteredSummaries: [],
+        cheatsheets: [],
+        filteredCheatsheets: [],
+        allTopics: [], // [{ name, count }]
+        currentFile: null, // filename
+        currentCodeRaw: "",
+        searchQuery: "",
+        filters: {
+            lang: "ALL",       // 'ALL' | 'java' | 'python'
+            status: "ALL",     // 'ALL' | 'UNSEEN' | 'revised' | 'review' | 'STARRED'
+            dateDays: "ALL",   // 'ALL' | '7' | '30' | '90'
+            topics: new Set(),
+            topicMatch: "ANY", // 'ANY' | 'ALL'
+            level: "ALL"       // cheatsheet: 'ALL' | 'Foundations' | 'Core' | 'Intermediate' | 'Advanced'
+        },
+        sortMode: "DATE_NEW",
+        blindRecall: false,
+        showNotes: false,
+        showIntuition: false,
+        showToc: true,
+        revision: loadRevisionStore()
     };
 
-    const elements = {
-        fileList: document.getElementById('file-list'),
-        fileCount: document.getElementById('file-count'),
-        codePre: document.getElementById('code-pre'),
-        codeContent: document.getElementById('code-content'),
-        emptyState: document.getElementById('empty-state'),
-        searchInput: document.getElementById('searchInput'),
-        sortSelect: document.getElementById('sortSelect'),
-        activeFilename: document.getElementById('active-filename'),
-        refreshBtn: document.getElementById('refreshBtn'),
-        searchSpinner: document.getElementById('search-spinner'),
-        menuToggle: document.getElementById('menu-toggle'),
-        sidebar: document.getElementById('sidebar'),
-        sidebarBackdrop: document.getElementById('sidebar-backdrop'),
-        resizer: document.getElementById('resizer'),
-        sidebarLoading: document.getElementById('sidebar-loading'),
-        modeCodeBtn: document.getElementById('mode-code'),
-        modeSummaryBtn: document.getElementById('mode-summary'),
-        markdownContent: document.getElementById('markdown-content'),
-        themeToggle: document.getElementById('theme-toggle'),
-        iconSun: document.getElementById('icon-sun'),
-        iconMoon: document.getElementById('icon-moon')
+    const el = {
+        // Header
+        modeCode: document.getElementById("mode-code"),
+        modeSummary: document.getElementById("mode-summary"),
+        modeCheatsheet: document.getElementById("mode-cheatsheet"),
+        searchInput: document.getElementById("searchInput"),
+        searchInputMobile: document.getElementById("searchInputMobile"),
+        searchSpinner: document.getElementById("search-spinner"),
+        randomBtn: document.getElementById("randomBtn"),
+        shortcutsBtn: document.getElementById("shortcutsBtn"),
+        themeToggle: document.getElementById("theme-toggle"),
+        iconSun: document.getElementById("icon-sun"),
+        iconMoon: document.getElementById("icon-moon"),
+        refreshBtn: document.getElementById("refreshBtn"),
+        statusIndicator: document.getElementById("status-indicator"),
+        statusText: document.getElementById("status-text"),
+
+        // Sidebar
+        sidebar: document.getElementById("sidebar"),
+        sidebarBackdrop: document.getElementById("sidebar-backdrop"),
+        menuToggle: document.getElementById("menu-toggle"),
+        resizer: document.getElementById("resizer"),
+        sidebarLoading: document.getElementById("sidebar-loading"),
+        fileList: document.getElementById("file-list"),
+        fileCount: document.getElementById("file-count"),
+        csCount: document.getElementById("cs-count"),
+        sumCount: document.getElementById("sum-count"),
+
+        // Progress
+        progressPanel: document.getElementById("progress-panel"),
+        progressText: document.getElementById("progress-text"),
+        progressBarRevised: document.getElementById("progress-bar-revised"),
+        progressBarReview: document.getElementById("progress-bar-review"),
+        statRevised: document.getElementById("stat-revised"),
+        statReview: document.getElementById("stat-review"),
+        statStarred: document.getElementById("stat-starred"),
+        progressMenuBtn: document.getElementById("progressMenuBtn"),
+
+        // Filter Panels
+        problemsFilters: document.getElementById("problems-filters"),
+        cheatsheetFilters: document.getElementById("cheatsheet-filters"),
+        summariesHeader: document.getElementById("summaries-header"),
+        langPills: document.getElementById("lang-pills"),
+        statusPills: document.getElementById("status-pills"),
+        levelPills: document.getElementById("level-pills"),
+        dateFilterSelect: document.getElementById("dateFilterSelect"),
+        sortSelect: document.getElementById("sortSelect"),
+        topicsToggleBtn: document.getElementById("topicsToggleBtn"),
+        topicsChevron: document.getElementById("topicsChevron"),
+        topicsDrawer: document.getElementById("topicsDrawer"),
+        topicSearchInput: document.getElementById("topicSearchInput"),
+        topicsGrid: document.getElementById("topics-grid"),
+        selectedTopicsCount: document.getElementById("selectedTopicsCount"),
+        topicMatchModeBtn: document.getElementById("topicMatchModeBtn"),
+        clearFiltersBtn: document.getElementById("clearFiltersBtn"),
+        activeChips: document.getElementById("active-chips"),
+
+        // Viewer Header
+        activeBadge: document.getElementById("active-badge"),
+        activeFilename: document.getElementById("active-filename"),
+        leetcodeLink: document.getElementById("leetcode-link"),
+        problemActions: document.getElementById("problem-actions"),
+        docActions: document.getElementById("doc-actions"),
+        btnRevised: document.getElementById("btn-revised"),
+        btnReview: document.getElementById("btn-review"),
+        btnStar: document.getElementById("btn-star"),
+        btnBlind: document.getElementById("btn-blind"),
+        btnNotes: document.getElementById("btn-notes"),
+        btnCopy: document.getElementById("btn-copy"),
+        copyLabel: document.getElementById("copy-label"),
+        btnPrev: document.getElementById("btn-prev"),
+        btnNext: document.getElementById("btn-next"),
+        btnTocToggle: document.getElementById("btn-toc-toggle"),
+        btnPrint: document.getElementById("btn-print"),
+
+        // Meta & Notes
+        problemMetaBar: document.getElementById("problem-meta-bar"),
+        activeTopics: document.getElementById("active-topics"),
+        activeDate: document.getElementById("active-date"),
+        intuitionToggle: document.getElementById("intuition-toggle"),
+        intuitionPanel: document.getElementById("intuition-panel"),
+        intuitionText: document.getElementById("intuition-text"),
+        notesDrawer: document.getElementById("notes-drawer"),
+        notesTextarea: document.getElementById("notes-textarea"),
+        notesSavedHint: document.getElementById("notes-saved-hint"),
+
+        // Content Containers
+        codeContainer: document.getElementById("code-container"),
+        emptyState: document.getElementById("empty-state"),
+        welcomeTotal: document.getElementById("welcome-total"),
+        welcomeRandom: document.getElementById("welcome-random"),
+        welcomeCheatsheet: document.getElementById("welcome-cheatsheet"),
+        codeWrapper: document.getElementById("code-wrapper"),
+        codePre: document.getElementById("code-pre"),
+        codeContent: document.getElementById("code-content"),
+        blindOverlay: document.getElementById("blind-overlay"),
+        btnReveal: document.getElementById("btn-reveal"),
+        markdownWrapper: document.getElementById("markdown-wrapper"),
+        docMetaBanner: document.getElementById("doc-meta-banner"),
+        markdownContent: document.getElementById("markdown-content"),
+        docToc: document.getElementById("doc-toc"),
+        tocList: document.getElementById("toc-list"),
+        langIndicator: document.getElementById("lang-indicator"),
+
+        // Modals
+        progressModal: document.getElementById("progress-modal"),
+        closeProgressModal: document.getElementById("close-progress-modal"),
+        exportProgressBtn: document.getElementById("export-progress-btn"),
+        importProgressInput: document.getElementById("import-progress-input"),
+        resetProgressBtn: document.getElementById("reset-progress-btn"),
+        progressModalMsg: document.getElementById("progress-modal-msg"),
+        shortcutsModal: document.getElementById("shortcuts-modal"),
+        closeShortcutsModal: document.getElementById("close-shortcuts-modal")
     };
 
-    // --- Helpers (Defined first to avoid hoisting issues) ---
-    function formatDisplayName(idx, filename) {
-        if (!filename) return "Unknown";
-        let name = filename.replace(/\.(txt|java|cpp)$/, '');
-        name = name.replace(/_/g, ' ');
-        return `${idx + 1}. ${name}`;
+    // ============================================================
+    // Utilities & Storage
+    // ============================================================
+    function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, ch => ({
+            "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[ch]));
     }
 
-    function debounce(func, wait) {
-        let timeout;
-        return function (...args) {
-            const context = this;
-            clearTimeout(timeout);
-            timeout = setTimeout(() => func.apply(context, args), wait);
+    function debounce(fn, wait) {
+        let t;
+        return (...args) => {
+            clearTimeout(t);
+            t = setTimeout(() => fn(...args), wait);
         };
     }
 
-    function setLoading(isLoading) {
-        state.isLoading = isLoading;
-        if (isLoading) {
-            elements.searchSpinner.classList.remove('hidden');
-        } else {
-            elements.searchSpinner.classList.add('hidden');
+    const Cache = {
+        save(key, data) {
+            try { localStorage.setItem(key, JSON.stringify(data)); } catch (e) {}
+        },
+        get(key) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) { return null; }
         }
+    };
+
+    function loadRevisionStore() {
+        const raw = Cache.get(STORAGE.revision);
+        return {
+            status: (raw && raw.status) || {},   // { [filename]: 'revised' | 'review' }
+            starred: new Set((raw && raw.starred) || []),
+            notes: (raw && raw.notes) || {}      // { [filename]: string }
+        };
     }
 
-    function setSidebarLoading(isLoading) {
-        if (!elements.sidebarLoading) return;
-        if (isLoading) {
-            elements.sidebarLoading.classList.remove('hidden');
-        } else {
-            elements.sidebarLoading.classList.add('hidden');
-        }
+    function saveRevisionStore() {
+        Cache.save(STORAGE.revision, {
+            status: state.revision.status,
+            starred: Array.from(state.revision.starred),
+            notes: state.revision.notes
+        });
     }
 
-    function showToast(msg, type = 'info') {
-        console.log(`[Toast ${type}]: ${msg}`);
+    function formatDisplayName(filename) {
+        if (!filename) return "Unknown";
+        return filename.replace(/\.(txt|java|cpp|py|md)$/, "").replace(/_/g, " ");
+    }
+
+    function parseFileDateMs(item) {
+        if (item.displayDate) {
+            const parts = item.displayDate.split("/");
+            if (parts.length === 3) {
+                const d = new Date(`${parts[2]}-${parts[1]}-${parts[0]}`);
+                if (!Number.isNaN(d.getTime())) return d.getTime();
+            }
+        }
+        return item.timestamp || 0;
+    }
+
+    function stripFrontmatter(md) {
+        return md.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, "");
+    }
+
+    function slugifyHeading(text) {
+        return String(text)
+            .replace(/<[^>]+>/g, "")
+            .replace(/`/g, "")
+            .toLowerCase()
+            .replace(/[^a-z0-9\s-]/g, "")
+            .trim()
+            .replace(/\s+/g, "-");
+    }
+
+    function extractLogicNote(content) {
+        const lines = content.split(/\r?\n/);
+        const collected = [];
+        let capturing = false;
+        for (const line of lines) {
+            const trimmed = line.trim();
+            const isComment = trimmed.startsWith("//") || trimmed.startsWith("#");
+            if (!capturing) {
+                if (isComment && /(?:\/\/|#)\s*(?:Logic|Intuition|Approach|Dry\s*run)\s*:/i.test(trimmed)) {
+                    capturing = true;
+                    collected.push(trimmed.replace(/^(?:\/\/|#)\s?/, ""));
+                }
+            } else {
+                if (isComment) {
+                    collected.push(trimmed.replace(/^(?:\/\/|#)\s?/, ""));
+                } else {
+                    break;
+                }
+            }
+        }
+        return collected.join("\n").trim();
     }
 
     function updateStatus(isOnline) {
-        const indicator = document.getElementById('status-indicator');
-        const text = document.getElementById('status-text');
-        if (indicator && text) {
-            if (isOnline) {
-                indicator.className = "w-2.5 h-2.5 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.5)] transition-colors";
-                text.textContent = "Online";
-            } else {
-                indicator.className = "w-2.5 h-2.5 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.5)] transition-colors";
-                text.textContent = "Offline";
-            }
-        }
+        el.statusIndicator.className = isOnline
+            ? "w-2 h-2 rounded-full bg-emerald-500"
+            : "w-2 h-2 rounded-full bg-amber-500";
+        el.statusText.textContent = isOnline ? "Online" : "Offline";
     }
 
-    // --- Caching Service ---
-    const CacheService = {
-        save: (key, data) => {
-            try {
-                localStorage.setItem(key, JSON.stringify(data));
-            } catch (e) {
-                console.warn("Cache Save Failed (Storage Full?):", e);
-            }
-        },
-        get: (key) => {
-            try {
-                const item = localStorage.getItem(key);
-                return item ? JSON.parse(item) : null;
-            } catch (e) {
-                return null;
-            }
-        },
-        remove: (key) => localStorage.removeItem(key)
-    };
-
-    // Start App
-    init();
-
-    function init() {
-        initTheme();
-        loadFiles();
-        loadSummaries();
-        setupEventListeners();
-        updateStatus(navigator.onLine);
-    }
+    // ============================================================
+    // Init
+    // ============================================================
+    initTheme();
+    setupEventListeners();
+    updateStatus(navigator.onLine);
+    Promise.all([loadFiles(), loadSummaries(), loadCheatsheets()]);
 
     function initTheme() {
-        const savedTheme = localStorage.getItem(CONFIG.themeKey) || 'dark';
-        applyTheme(savedTheme);
+        const saved = localStorage.getItem(STORAGE.theme) || "dark";
+        applyTheme(saved);
     }
 
     function applyTheme(theme) {
-        if (theme === 'light') {
-            document.documentElement.classList.add('light');
-            document.documentElement.classList.remove('dark');
-            elements.iconSun.classList.add('hidden');
-            elements.iconMoon.classList.remove('hidden');
+        const root = document.documentElement;
+        if (theme === "light") {
+            root.classList.add("light");
+            root.classList.remove("dark");
+            el.iconSun.classList.add("hidden");
+            el.iconMoon.classList.remove("hidden");
         } else {
-            document.documentElement.classList.remove('light');
-            document.documentElement.classList.add('dark');
-            elements.iconSun.classList.remove('hidden');
-            elements.iconMoon.classList.add('hidden');
+            root.classList.remove("light");
+            root.classList.add("dark");
+            el.iconSun.classList.remove("hidden");
+            el.iconMoon.classList.add("hidden");
         }
-        localStorage.setItem(CONFIG.themeKey, theme);
+        localStorage.setItem(STORAGE.theme, theme);
     }
 
-    function toggleTheme() {
-        const isLight = document.documentElement.classList.contains('light');
-        applyTheme(isLight ? 'dark' : 'light');
-    }
-
-    function setupEventListeners() {
-        // Debounce search input
-        const debouncedSearch = debounce((e) => {
-            handleSearch(e.target.value);
-            setLoading(false);
-        }, 300);
-
-        elements.searchInput.addEventListener('input', (e) => {
-            setLoading(true);
-            debouncedSearch(e);
-        });
-
-        if (elements.sortSelect) {
-            elements.sortSelect.addEventListener('change', (e) => handleSort(e.target.value));
-        }
-        elements.refreshBtn.addEventListener('click', () => {
-            loadFiles();
-        });
-
-        const toggleSidebar = () => {
-            const isClosed = elements.sidebar.classList.contains('-translate-x-full');
-            if (isClosed) {
-                elements.sidebar.classList.remove('-translate-x-full');
-                elements.sidebarBackdrop.classList.remove('hidden');
-                requestAnimationFrame(() => {
-                    elements.sidebarBackdrop.classList.remove('opacity-0');
-                });
-            } else {
-                elements.sidebar.classList.add('-translate-x-full');
-                elements.sidebarBackdrop.classList.add('opacity-0');
-                setTimeout(() => {
-                    elements.sidebarBackdrop.classList.add('hidden');
-                }, 300);
-            }
-        };
-
-        const closeSidebar = () => {
-            if (!elements.sidebar.classList.contains('-translate-x-full')) {
-                toggleSidebar();
-            }
-        };
-
-        elements.menuToggle.addEventListener('click', toggleSidebar);
-        elements.sidebarBackdrop.addEventListener('click', closeSidebar);
-
-        elements.modeCodeBtn.addEventListener('click', () => switchMode('CODE'));
-        elements.modeSummaryBtn.addEventListener('click', () => switchMode('SUMMARY'));
-
-        if (elements.themeToggle) {
-            elements.themeToggle.addEventListener('click', toggleTheme);
-        }
-
-        setupResizer();
-
-        window.closeSidebarMobile = closeSidebar;
-
-        document.addEventListener('keydown', (e) => {
-            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
-                e.preventDefault();
-                elements.searchInput.focus();
-            }
-            if (e.key === '/' && document.activeElement !== elements.searchInput) {
-                e.preventDefault();
-                elements.searchInput.focus();
-            }
-        });
-
-        window.addEventListener('online', () => {
-            showToast("You are back online!", "success");
+    // ============================================================
+    // Data Loading
+    // ============================================================
+    async function fetchJsonWithCache(url, cacheKey) {
+        try {
+            const res = await fetch(`${url}?t=${Date.now()}`);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            Cache.save(cacheKey, { timestamp: Date.now(), data });
             updateStatus(true);
-            loadFiles();
-        });
-        window.addEventListener('offline', () => {
-            showToast("You are offline. Using cached data.", "warning");
-            updateStatus(false);
-        });
-    }
-
-    function setupResizer() {
-        const resizer = elements.resizer;
-        const sidebar = elements.sidebar;
-        let isResizing = false;
-
-        resizer.addEventListener('mousedown', (e) => {
-            isResizing = true;
-            document.body.style.cursor = 'col-resize';
-            resizer.classList.add('bg-brand-600');
-            e.preventDefault();
-        });
-
-        document.addEventListener('mousemove', (e) => {
-            if (!isResizing) return;
-            const newWidth = e.clientX;
-            if (newWidth > 200 && newWidth < 800) {
-                sidebar.style.width = `${newWidth}px`;
-                sidebar.style.flexBasis = `${newWidth}px`;
+            return data;
+        } catch (err) {
+            const cached = Cache.get(cacheKey);
+            if (cached && cached.data) {
+                updateStatus(false);
+                return cached.data;
             }
-        });
-
-        document.addEventListener('mouseup', () => {
-            if (isResizing) {
-                isResizing = false;
-                document.body.style.cursor = '';
-                resizer.classList.remove('bg-brand-600');
-            }
-        });
+            throw err;
+        }
     }
 
     async function loadFiles() {
-        setSidebarLoading(true);
+        el.sidebarLoading.classList.remove("hidden");
         try {
-            let files = [];
+            const files = await fetchJsonWithCache("./assets/files.json", STORAGE.filesCache);
+            state.allFiles = files
+                .filter(item => item.type === "file" && /\.(txt|java|cpp|py)$/.test(item.name))
+                .map(item => ({
+                    ...item,
+                    DisplayName: formatDisplayName(item.name),
+                    SearchName: formatDisplayName(item.name).toLowerCase(),
+                    dateMs: parseFileDateMs(item)
+                }));
 
-            // Strategy: Network First
-            try {
-                files = await fetchFromHost();
-                CacheService.save('codex_files_index', { timestamp: Date.now(), data: files });
-                updateStatus(true);
-            } catch (networkError) {
-                console.warn("Network load failed:", networkError);
-                updateStatus(false);
-
-                const cached = CacheService.get('codex_files_index');
-                if (cached && cached.data) {
-                    files = cached.data;
-                    showToast("Network failed. Loaded from cache.", "warning");
-                } else {
-                    throw networkError;
+            // Build topic frequency index
+            const topicMap = new Map();
+            for (const f of state.allFiles) {
+                for (const t of (f.topics || [])) {
+                    topicMap.set(t, (topicMap.get(t) || 0) + 1);
                 }
             }
+            state.allTopics = Array.from(topicMap.entries())
+                .map(([name, count]) => ({ name, count }))
+                .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 
-            if (files) {
-                state.allFiles = files.filter(item => item.type === "file" && (item.name.endsWith('.txt') || item.name.endsWith('.java') || item.name.endsWith('.cpp')))
-                    .map((item, idx) => ({
-                        ...item,
-                        DisplayName: formatDisplayName(idx, item.name),
-                        SearchName: item.name.replace(/\.(txt|java|cpp)$/, '').replace(/_/g, ' '),
-                        customDate: null,
-                        dateObj: null
-                    }));
-
-                sortFiles();
-                renderList(state.allFiles);
-            }
-        } catch (error) {
-            elements.fileList.innerHTML = `
-                <div class="p-4 text-center text-red-400 text-xs">
-                    <p class="font-bold">Failed to load files.</p>
-                    <p class="opacity-75 mt-1 break-words">${error.message}</p>
-                    <button id="retry-btn" class="mt-3 px-3 py-1 bg-dark-700 hover:bg-dark-600 rounded text-xs transition-colors">Retry</button>
-                    ${typeof formatDisplayName === 'undefined' ? '<p class="text-[10px] mt-2 text-red-300">DEBUG: formatDisplayName missing</p>' : ''}
-                </div>`;
-
-            const retryBtn = document.getElementById('retry-btn');
-            if (retryBtn) retryBtn.addEventListener('click', loadFiles);
+            if (el.welcomeTotal) el.welcomeTotal.textContent = state.allFiles.length;
+            updateLanguageCounts();
+            renderTopicsPicker();
+            updateProgressUI();
+            if (state.currentMode === "CODE") applyFiltersAndRender();
+        } catch (err) {
+            el.fileList.innerHTML = `<div class="p-4 text-center text-xs text-red-400">Failed to load DSA index.<br><span class="opacity-75">${escapeHtml(err.message)}</span></div>`;
         } finally {
-            setLoading(false);
-            setSidebarLoading(false);
+            el.sidebarLoading.classList.add("hidden");
         }
-    }
-
-    async function fetchFromHost() {
-        try {
-            const response = await fetch(`./assets/files.json?t=${Date.now()}`);
-            if (!response.ok) throw new Error("Index fetch failed");
-            return await response.json();
-        } catch (e) {
-            console.warn("Retrying fetch without timestamp...", e);
-            const response = await fetch(`./assets/files.json`);
-            if (!response.ok) throw new Error(`Could not find index: ${response.statusText}`);
-            return await response.json();
-        }
-    }
-
-    function handleSort(mode) {
-        state.sortMode = mode;
-        sortFiles();
-        renderList(state.allFiles);
-    }
-
-    function sortFiles() {
-        state.allFiles.sort((a, b) => {
-            const nameComp = a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
-
-            function getSortValue(dateStr, fallback) {
-                if (!dateStr) return fallback;
-                const parts = dateStr.split('/');
-                if (parts.length === 3) return parseInt(parts[2] + parts[1] + parts[0], 10);
-                return fallback;
-            }
-
-            if (state.sortMode === 'DATE_NEW') {
-                const diff = getSortValue(b.displayDate, b.timestamp) - getSortValue(a.displayDate, a.timestamp);
-                const timestampDiff = b.timestamp - a.timestamp;
-                return diff !== 0 ? diff : (timestampDiff !== 0) ? timestampDiff : nameComp;
-            }
-            if (state.sortMode === 'DATE_OLD') {
-                const diff = getSortValue(a.displayDate, a.timestamp) - getSortValue(b.displayDate, b.timestamp);
-                const timestampDiff = b.timestamp - a.timestamp;
-                return diff !== 0 ? diff : (timestampDiff !== 0) ? timestampDiff : nameComp;
-            }
-            if (state.sortMode === 'PROBLEM_ASC') {
-                const diff = (a.problemNo || 999999) - (b.problemNo || 999999);
-                return diff !== 0 ? diff : nameComp;
-            }
-            if (state.sortMode === 'PROBLEM_DESC') {
-                const diff = (b.problemNo || 0) - (a.problemNo || 0);
-                return diff !== 0 ? diff : nameComp;
-            }
-            return 0;
-        });
-
-        state.allFiles.forEach((file, idx) => {
-            file.DisplayName = formatDisplayName(idx, file.name);
-        });
     }
 
     async function loadSummaries() {
         try {
-            let data = [];
-            const isOnline = navigator.onLine;
-
-            try {
-                if (isOnline) {
-                    const res = await fetch(`./assets/summaries.json?t=${Date.now()}`);
-                    if (res.ok) {
-                        data = await res.json();
-                        CacheService.save('codex_summaries_index', { timestamp: Date.now(), data: data });
-                    }
-                } else {
-                    throw new Error("Offline");
-                }
-            } catch (e) {
-                const cached = CacheService.get('codex_summaries_index');
-                if (cached && cached.data) data = cached.data;
-            }
-
-            if (data) {
-                state.summaries = data.map(item => ({
-                    ...item,
-                    DisplayName: item.name.replace('.md', '').replace(/_/g, ' '),
-                    SearchName: item.name.replace('.md', '').replace(/_/g, ' '),
-                    type: 'summary'
-                }));
-            }
+            const data = await fetchJsonWithCache("./assets/summaries.json", STORAGE.summariesCache);
+            state.summaries = data.map(item => ({
+                ...item,
+                DisplayName: formatDisplayName(item.name),
+                SearchName: formatDisplayName(item.name).toLowerCase(),
+                type: "summary"
+            }));
+            el.sumCount.textContent = state.summaries.length;
+            if (state.currentMode === "SUMMARY") applyFiltersAndRender();
         } catch (e) {
-            console.warn("Failed to load summaries", e);
+            console.warn("Summaries load failed:", e);
         }
     }
 
+    async function loadCheatsheets() {
+        try {
+            const data = await fetchJsonWithCache("./assets/cheatsheet.json", STORAGE.cheatsheetCache);
+            state.cheatsheets = data.map(item => ({
+                ...item,
+                DisplayName: item.title,
+                SearchName: `${item.title} ${item.summary || ""} ${(item.tags || []).join(" ")} ${item.level || ""}`.toLowerCase(),
+                type: "cheatsheet"
+            }));
+            el.csCount.textContent = state.cheatsheets.length;
+            if (state.currentMode === "CHEATSHEET") applyFiltersAndRender();
+        } catch (e) {
+            console.warn("Cheatsheet load failed:", e);
+        }
+    }
+
+    // ============================================================
+    // Progress UI
+    // ============================================================
+    function updateLanguageCounts() {
+        const javaCnt = state.allFiles.filter(f => f.language === "java").length;
+        const pyCnt = state.allFiles.filter(f => f.language === "python").length;
+        el.langPills.querySelector('[data-lang="ALL"]').textContent = `All (${state.allFiles.length})`;
+        el.langPills.querySelector('[data-lang="java"]').textContent = `Java (${javaCnt})`;
+        el.langPills.querySelector('[data-lang="python"]').textContent = `Python (${pyCnt})`;
+    }
+
+    function updateProgressUI() {
+        const total = state.allFiles.length || 0;
+        let revised = 0, review = 0;
+        for (const f of state.allFiles) {
+            const s = state.revision.status[f.name];
+            if (s === "revised") revised++;
+            else if (s === "review") review++;
+        }
+        const starred = state.allFiles.filter(f => state.revision.starred.has(f.name)).length;
+        el.progressText.textContent = `${revised} / ${total}`;
+        el.statRevised.textContent = revised;
+        el.statReview.textContent = review;
+        el.statStarred.textContent = starred;
+        el.progressBarRevised.style.width = total ? `${(revised / total) * 100}%` : "0%";
+        el.progressBarReview.style.width = total ? `${(review / total) * 100}%` : "0%";
+    }
+
+    // ============================================================
+    // Filtering & Sorting
+    // ============================================================
+    function applyFiltersAndRender() {
+        const q = state.searchQuery.trim().toLowerCase();
+        const terms = q ? q.split(/[\s,]+/).filter(Boolean) : [];
+
+        if (state.currentMode === "CODE") {
+            const now = Date.now();
+            const daysMs = state.filters.dateDays === "ALL" ? null : parseInt(state.filters.dateDays, 10) * 86400000;
+
+            let list = state.allFiles.filter(item => {
+                if (state.filters.lang !== "ALL" && item.language !== state.filters.lang) return false;
+
+                const revStatus = state.revision.status[item.name] || null;
+                if (state.filters.status === "UNSEEN" && revStatus !== null) return false;
+                if (state.filters.status === "revised" && revStatus !== "revised") return false;
+                if (state.filters.status === "review" && revStatus !== "review") return false;
+                if (state.filters.status === "STARRED" && !state.revision.starred.has(item.name)) return false;
+
+                if (daysMs !== null && (now - item.dateMs) > daysMs) return false;
+
+                if (state.filters.topics.size > 0) {
+                    const itemTopics = new Set(item.topics || []);
+                    const selected = Array.from(state.filters.topics);
+                    const ok = state.filters.topicMatch === "ALL"
+                        ? selected.every(t => itemTopics.has(t))
+                        : selected.some(t => itemTopics.has(t));
+                    if (!ok) return false;
+                }
+
+                if (terms.length > 0) {
+                    return terms.every(term =>
+                        item.SearchName.includes(term) ||
+                        item.name.toLowerCase().includes(term) ||
+                        (item.problemNo && String(item.problemNo).includes(term)) ||
+                        (item.language && item.language.toLowerCase().includes(term)) ||
+                        (item.topics && item.topics.some(t => t.toLowerCase().includes(term)))
+                    );
+                }
+                return true;
+            });
+
+            list.sort((a, b) => {
+                const nameComp = a.DisplayName.localeCompare(b.DisplayName, undefined, { numeric: true, sensitivity: "base" });
+                switch (state.sortMode) {
+                    case "DATE_NEW": return (b.dateMs - a.dateMs) || nameComp;
+                    case "DATE_OLD": return (a.dateMs - b.dateMs) || nameComp;
+                    case "PROBLEM_ASC": return ((a.problemNo || 999999) - (b.problemNo || 999999)) || nameComp;
+                    case "PROBLEM_DESC": return ((b.problemNo || 0) - (a.problemNo || 0)) || nameComp;
+                    case "TITLE_ASC": return nameComp;
+                    case "REVIEW_FIRST": {
+                        const rank = f => state.revision.status[f.name] === "review" ? 0
+                            : (state.revision.starred.has(f.name) ? 1
+                            : (state.revision.status[f.name] === "revised" ? 3 : 2));
+                        return (rank(a) - rank(b)) || (b.dateMs - a.dateMs);
+                    }
+                    default: return 0;
+                }
+            });
+
+            state.filteredFiles = list;
+            el.fileCount.textContent = list.length;
+            renderActiveChips();
+            renderList(list, q);
+        } else if (state.currentMode === "SUMMARY") {
+            let list = state.summaries.filter(item =>
+                terms.length === 0 || terms.every(t => item.SearchName.includes(t))
+            );
+            state.filteredSummaries = list;
+            el.sumCount.textContent = list.length;
+            renderList(list, q);
+        } else {
+            let list = state.cheatsheets.filter(item => {
+                if (state.filters.level !== "ALL" && item.level !== state.filters.level) return false;
+                if (terms.length === 0) return true;
+                return terms.every(t => item.SearchName.includes(t));
+            });
+            state.filteredCheatsheets = list;
+            el.csCount.textContent = list.length;
+            renderList(list, q);
+        }
+    }
+
+    function renderTopicsPicker() {
+        const filterQ = (el.topicSearchInput.value || "").trim().toLowerCase();
+        const topics = state.allTopics.filter(t => !filterQ || t.name.toLowerCase().includes(filterQ));
+        el.topicsGrid.innerHTML = "";
+        const frag = document.createDocumentFragment();
+        topics.forEach(t => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            const active = state.filters.topics.has(t.name);
+            btn.className = `pill ${active ? "active" : ""}`;
+            btn.innerHTML = `<span>${escapeHtml(t.name)}</span><span class="opacity-60 font-mono text-[9px]">${t.count}</span>`;
+            btn.addEventListener("click", () => {
+                if (state.filters.topics.has(t.name)) state.filters.topics.delete(t.name);
+                else state.filters.topics.add(t.name);
+                updateTopicHeaderControls();
+                renderTopicsPicker();
+                applyFiltersAndRender();
+            });
+            frag.appendChild(btn);
+        });
+        el.topicsGrid.appendChild(frag);
+        updateTopicHeaderControls();
+    }
+
+    function updateTopicHeaderControls() {
+        const count = state.filters.topics.size;
+        el.selectedTopicsCount.textContent = count > 0 ? `(${count})` : "";
+        el.topicMatchModeBtn.classList.toggle("hidden", count < 2);
+        el.topicMatchModeBtn.textContent = state.filters.topicMatch;
+
+        const hasAnyFilter =
+            state.filters.lang !== "ALL" ||
+            state.filters.status !== "ALL" ||
+            state.filters.dateDays !== "ALL" ||
+            count > 0 ||
+            state.searchQuery.trim().length > 0;
+        el.clearFiltersBtn.classList.toggle("hidden", !hasAnyFilter);
+    }
+
+    function renderActiveChips() {
+        const chips = [];
+        if (state.filters.lang !== "ALL") chips.push({ label: `Lang: ${state.filters.lang}`, clear: () => setLangFilter("ALL") });
+        if (state.filters.status !== "ALL") chips.push({ label: `Status: ${state.filters.status}`, clear: () => setStatusFilter("ALL") });
+        if (state.filters.dateDays !== "ALL") chips.push({ label: `Last ${state.filters.dateDays}d`, clear: () => { state.filters.dateDays = "ALL"; el.dateFilterSelect.value = "ALL"; applyFiltersAndRender(); } });
+        state.filters.topics.forEach(t => {
+            chips.push({
+                label: t,
+                clear: () => {
+                    state.filters.topics.delete(t);
+                    renderTopicsPicker();
+                    applyFiltersAndRender();
+                }
+            });
+        });
+
+        el.activeChips.innerHTML = "";
+        if (chips.length === 0) {
+            el.activeChips.classList.add("hidden");
+            return;
+        }
+        el.activeChips.classList.remove("hidden");
+        chips.forEach(c => {
+            const chip = document.createElement("button");
+            chip.type = "button";
+            chip.className = "pill active";
+            chip.innerHTML = `<span>${escapeHtml(c.label)}</span><span class="opacity-70">×</span>`;
+            chip.addEventListener("click", c.clear);
+            el.activeChips.appendChild(chip);
+        });
+    }
+
+    function setLangFilter(lang) {
+        state.filters.lang = lang;
+        el.langPills.querySelectorAll(".pill").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
+        updateTopicHeaderControls();
+        applyFiltersAndRender();
+    }
+
+    function setStatusFilter(status) {
+        state.filters.status = status;
+        el.statusPills.querySelectorAll(".pill").forEach(b => b.classList.toggle("active", b.dataset.status === status));
+        updateTopicHeaderControls();
+        applyFiltersAndRender();
+    }
+
+    function setLevelFilter(level) {
+        state.filters.level = level;
+        el.levelPills.querySelectorAll(".pill").forEach(b => b.classList.toggle("active", b.dataset.level === level));
+        applyFiltersAndRender();
+    }
+
+    function resetAllFilters() {
+        state.searchQuery = "";
+        el.searchInput.value = "";
+        if (el.searchInputMobile) el.searchInputMobile.value = "";
+        state.filters.lang = "ALL";
+        state.filters.status = "ALL";
+        state.filters.dateDays = "ALL";
+        state.filters.topics.clear();
+        state.filters.topicMatch = "ANY";
+        el.dateFilterSelect.value = "ALL";
+        el.langPills.querySelectorAll(".pill").forEach(b => b.classList.toggle("active", b.dataset.lang === "ALL"));
+        el.statusPills.querySelectorAll(".pill").forEach(b => b.classList.toggle("active", b.dataset.status === "ALL"));
+        renderTopicsPicker();
+        applyFiltersAndRender();
+    }
+
+    // ============================================================
+    // List Rendering
+    // ============================================================
+    function highlightText(text, query) {
+        const safe = escapeHtml(text);
+        if (!query) return safe;
+        const terms = query.split(/[\s,]+/).filter(Boolean).map(t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+        if (terms.length === 0) return safe;
+        const regex = new RegExp(`(${terms.join("|")})`, "gi");
+        return safe.replace(regex, '<mark class="bg-transparent text-[var(--primary)] font-semibold">$1</mark>');
+    }
+
+    function renderList(items, query = "") {
+        el.fileList.innerHTML = "";
+        if (items.length === 0) {
+            el.fileList.innerHTML = `<div class="p-6 text-center text-xs text-[var(--text-muted)]">No matches found.<br><button id="empty-reset-btn" class="mt-2 text-[var(--primary)] font-mono hover:underline">Reset filters</button></div>`;
+            const btn = document.getElementById("empty-reset-btn");
+            if (btn) btn.addEventListener("click", resetAllFilters);
+            return;
+        }
+
+        const frag = document.createDocumentFragment();
+        items.forEach(item => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.dataset.id = item.name;
+            btn.className = "file-item w-full text-left flex items-start gap-2.5 p-2.5 cursor-pointer relative";
+            if (state.currentFile === item.name) btn.classList.add("active");
+
+            // Active vertical accent bar
+            const bar = document.createElement("span");
+            bar.className = "file-accent-bar absolute left-0 top-2 bottom-2 w-[2px] rounded-full opacity-0 transition-opacity";
+            bar.style.background = "var(--primary)";
+            btn.appendChild(bar);
+
+            if (state.currentMode === "CODE") {
+                const rev = state.revision.status[item.name];
+                const isStar = state.revision.starred.has(item.name);
+                const hasNote = Boolean((state.revision.notes[item.name] || "").trim());
+
+                const dot = document.createElement("span");
+                dot.className = "w-2 h-2 rounded-full mt-1.5 shrink-0";
+                dot.style.background = rev === "revised" ? "var(--status-revised)"
+                    : rev === "review" ? "var(--status-review)"
+                    : "var(--border-strong)";
+                btn.appendChild(dot);
+
+                const body = document.createElement("div");
+                body.className = "flex-1 min-w-0";
+
+                const titleRow = document.createElement("div");
+                titleRow.className = "flex items-center gap-1.5";
+                const title = document.createElement("div");
+                title.className = "file-title text-[13px] font-medium text-[var(--text-secondary)] truncate flex-1";
+                title.innerHTML = highlightText(item.DisplayName, query);
+                titleRow.appendChild(title);
+                if (isStar) {
+                    const star = document.createElement("span");
+                    star.className = "text-[11px] shrink-0";
+                    star.style.color = "var(--status-star)";
+                    star.textContent = "★";
+                    titleRow.appendChild(star);
+                }
+                if (hasNote) {
+                    const noteDot = document.createElement("span");
+                    noteDot.className = "text-[10px] font-mono text-[var(--primary)] shrink-0";
+                    noteDot.title = "Has personal note";
+                    noteDot.textContent = "•";
+                    titleRow.appendChild(noteDot);
+                }
+                body.appendChild(titleRow);
+
+                const meta = document.createElement("div");
+                meta.className = "flex items-center flex-wrap gap-1.5 mt-1 text-[10px] font-mono";
+                if (item.problemNo) {
+                    const no = document.createElement("span");
+                    no.className = "text-[var(--text-muted)]";
+                    no.textContent = `#${item.problemNo}`;
+                    meta.appendChild(no);
+                }
+                const lang = document.createElement("span");
+                lang.style.color = item.language === "python" ? "var(--lang-python)" : "var(--lang-java)";
+                lang.textContent = item.language === "python" ? "PY" : "JAVA";
+                meta.appendChild(lang);
+
+                if (item.displayDate) {
+                    const d = document.createElement("span");
+                    d.className = "text-[var(--text-subtle)]";
+                    d.textContent = item.displayDate;
+                    meta.appendChild(d);
+                }
+                body.appendChild(meta);
+
+                if (item.topics && item.topics.length > 0) {
+                    const tagRow = document.createElement("div");
+                    tagRow.className = "flex flex-wrap gap-1 mt-1.5";
+                    item.topics.slice(0, 2).forEach(t => {
+                        const tag = document.createElement("span");
+                        tag.className = "text-[9.5px] px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--text-muted)]";
+                        tag.textContent = t;
+                        tagRow.appendChild(tag);
+                    });
+                    if (item.topics.length > 2) {
+                        const more = document.createElement("span");
+                        more.className = "text-[9.5px] px-1 py-0.5 text-[var(--text-subtle)] font-mono";
+                        more.textContent = `+${item.topics.length - 2}`;
+                        tagRow.appendChild(more);
+                    }
+                    body.appendChild(tagRow);
+                }
+                btn.appendChild(body);
+            } else if (state.currentMode === "CHEATSHEET") {
+                const num = document.createElement("span");
+                num.className = "font-mono text-[11px] text-[var(--text-subtle)] mt-0.5 w-5 shrink-0";
+                num.textContent = String(item.order).padStart(2, "0");
+                btn.appendChild(num);
+
+                const body = document.createElement("div");
+                body.className = "flex-1 min-w-0";
+                const title = document.createElement("div");
+                title.className = "file-title text-[13px] font-medium text-[var(--text-secondary)] leading-snug";
+                title.innerHTML = highlightText(item.title, query);
+                body.appendChild(title);
+
+                const meta = document.createElement("div");
+                meta.className = "flex items-center gap-1.5 mt-1";
+                const lvlClass = `badge-${(item.level || "core").toLowerCase()}`;
+                const badge = document.createElement("span");
+                badge.className = `text-[9.5px] font-mono px-1.5 py-0.5 rounded-full ${lvlClass}`;
+                badge.textContent = item.level;
+                meta.appendChild(badge);
+                body.appendChild(meta);
+                btn.appendChild(body);
+            } else {
+                const body = document.createElement("div");
+                body.className = "flex-1 min-w-0";
+                const title = document.createElement("div");
+                title.className = "file-title text-[13px] font-medium text-[var(--text-secondary)] truncate";
+                title.innerHTML = highlightText(item.DisplayName, query);
+                body.appendChild(title);
+                const meta = document.createElement("div");
+                meta.className = "text-[10px] font-mono text-[var(--text-subtle)] mt-0.5";
+                meta.textContent = `${(item.size / 1024).toFixed(1)} KB · Markdown`;
+                body.appendChild(meta);
+                btn.appendChild(body);
+            }
+
+            btn.addEventListener("click", () => {
+                loadItem(item);
+                if (window.innerWidth < 768) closeSidebar();
+            });
+            frag.appendChild(btn);
+        });
+        el.fileList.appendChild(frag);
+    }
+
+    function highlightActiveSidebarItem() {
+        el.fileList.querySelectorAll(".file-item").forEach(b => {
+            b.classList.toggle("active", b.dataset.id === state.currentFile);
+        });
+    }
+
+    // ============================================================
+    // Mode Switching
+    // ============================================================
     function switchMode(mode) {
         if (state.currentMode === mode) return;
         state.currentMode = mode;
+        state.currentFile = null;
 
-        if (mode === 'CODE') {
-            elements.modeCodeBtn.className = "px-3 py-1 rounded bg-brand-600 text-white transition-all shadow-sm";
-            elements.modeSummaryBtn.className = "px-3 py-1 rounded text-gray-400 hover:text-white hover:bg-dark-700 transition-all";
+        el.modeCode.classList.toggle("active", mode === "CODE");
+        el.modeSummary.classList.toggle("active", mode === "SUMMARY");
+        el.modeCheatsheet.classList.toggle("active", mode === "CHEATSHEET");
 
-            elements.codePre.classList.remove('hidden');
-            if (!state.currentFile) elements.codePre.classList.add('hidden');
-            elements.markdownContent.classList.add('hidden');
+        el.progressPanel.classList.toggle("hidden", mode !== "CODE");
+        el.problemsFilters.classList.toggle("hidden", mode !== "CODE");
+        el.cheatsheetFilters.classList.toggle("hidden", mode !== "CHEATSHEET");
+        el.summariesHeader.classList.toggle("hidden", mode !== "SUMMARY");
 
-            renderList(state.allFiles);
-            if (state.currentFile) {
-                const fileObj = state.allFiles.find(f => f.name === state.currentFile);
-                if (fileObj) {
-                    loadContent(fileObj);
-                }
-            } else {
-                elements.emptyState.classList.remove('hidden');
-                elements.codePre.classList.add('hidden');
-                document.getElementById('lang-indicator').textContent = "NONE";
-            }
-        } else {
-            elements.modeSummaryBtn.className = "px-3 py-1 rounded bg-brand-600 text-white transition-all shadow-sm";
-            elements.modeCodeBtn.className = "px-3 py-1 rounded text-gray-400 hover:text-white hover:bg-dark-700 transition-all";
+        el.problemActions.classList.add("hidden");
+        el.problemActions.classList.remove("flex");
+        el.docActions.classList.add("hidden");
+        el.docActions.classList.remove("flex");
+        el.problemMetaBar.classList.add("hidden");
+        el.notesDrawer.classList.add("hidden");
+        el.intuitionPanel.classList.add("hidden");
+        el.leetcodeLink.classList.add("hidden");
+        el.leetcodeLink.classList.remove("inline-flex");
+        el.activeBadge.classList.add("hidden");
+        el.codeWrapper.classList.add("hidden");
+        el.markdownWrapper.classList.add("hidden");
+        el.docToc.classList.add("hidden");
+        el.docToc.classList.remove("xl:block");
 
-            elements.codePre.classList.add('hidden');
-            elements.markdownContent.classList.remove('hidden');
-            elements.emptyState.classList.remove('hidden');
-            elements.markdownContent.innerHTML = "";
-            elements.activeFilename.textContent = "Select a Summary";
-            document.getElementById('lang-indicator').textContent = "MARKDOWN";
+        el.emptyState.classList.remove("hidden");
+        el.activeFilename.textContent =
+            mode === "CODE" ? "Select a problem to revise"
+            : mode === "SUMMARY" ? "Select an engineering summary"
+            : "Select a cheatsheet module";
+        el.langIndicator.textContent =
+            mode === "CODE" ? "CODE"
+            : mode === "SUMMARY" ? "MARKDOWN"
+            : "CHEATSHEET";
 
-            renderList(state.summaries);
-        }
-        elements.searchInput.value = "";
-    }
+        applyFiltersAndRender();
 
-    async function loadContent(fileItem) {
-        const filename = fileItem.name;
-        state.currentFile = filename;
-
-        elements.activeFilename.textContent = fileItem.DisplayName;
-        elements.emptyState.classList.add('hidden');
-
-        document.querySelectorAll('.file-item').forEach(el => el.classList.remove('active'));
-        const activeItem = document.getElementById(`file-${filename}`);
-        if (activeItem) activeItem.classList.add('active');
-
-        const cacheKey = `codex_content_${filename}`;
-        const cachedItem = CacheService.get(cacheKey);
-        const isCacheValid = cachedItem && cachedItem.timestamp === fileItem.timestamp;
-
-        if (state.currentMode === 'CODE') {
-            elements.codePre.classList.remove('hidden');
-            elements.markdownContent.classList.add('hidden');
-
-            if (isCacheValid) {
-                renderCode(cachedItem.content, fileItem.language || 'java');
-                return;
-            }
-
-            elements.codeContent.textContent = "Loading...";
-
-            try {
-                if (navigator.onLine) {
-                    const res = await fetch(`./${CONFIG.githubFolder}/${filename}`);
-                    if (!res.ok) throw new Error("File not found");
-                    const content = await res.text();
-                    CacheService.save(cacheKey, { timestamp: fileItem.timestamp, content: content });
-                    renderCode(content, fileItem.language || 'java');
-                } else if (cachedItem) {
-                    renderCode(cachedItem.content, fileItem.language || 'java');
-                    showToast("Offline: Showing cached version", "warning");
-                } else {
-                    throw new Error("Offline & No Cache");
-                }
-            } catch (e) {
-                renderCode(`// Error loading file content:\n// ${e.message}`, 'java');
-            }
-        } else {
-            // ... (Markdown handling remains same)
-            elements.codePre.classList.add('hidden');
-            elements.markdownContent.classList.remove('hidden');
-
-            if (isCacheValid) {
-                renderMarkdown(cachedItem.content);
-                return;
-            }
-
-            elements.markdownContent.innerHTML = '<div class="flex justify-center p-10"><svg class="animate-spin h-8 w-8 text-brand-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg></div>';
-
-            try {
-                let folder = "Summaries";
-                if (navigator.onLine) {
-                    const res = await fetch(`./${folder}/${filename}`);
-                    if (!res.ok) throw new Error("Summary not found");
-                    const content = await res.text();
-                    CacheService.save(cacheKey, { timestamp: fileItem.timestamp || Date.now(), content: content });
-                    renderMarkdown(content);
-                } else if (cachedItem) {
-                    renderMarkdown(cachedItem.content);
-                } else {
-                    throw new Error("Offline & No Cache");
-                }
-            } catch (e) {
-                elements.markdownContent.innerHTML = `<div class="text-red-400 p-4">Error loading summary: ${e.message}</div>`;
-            }
+        // Auto-open first cheatsheet module for instant zero-click revision
+        if (mode === "CHEATSHEET" && state.filteredCheatsheets.length > 0) {
+            loadItem(state.filteredCheatsheets[0]);
         }
     }
 
-    function renderMarkdown(content) {
-        if (window.marked) {
-            elements.markdownContent.innerHTML = marked.parse(content);
+    // ============================================================
+    // Loading Content
+    // ============================================================
+    async function loadItem(item) {
+        state.currentFile = item.name;
+        highlightActiveSidebarItem();
+        el.emptyState.classList.add("hidden");
+        el.codeContainer.scrollTop = 0;
+
+        if (state.currentMode === "CODE") {
+            await loadProblem(item);
         } else {
-            elements.markdownContent.textContent = content;
+            await loadMarkdownDoc(item);
         }
     }
 
-    function handleSearch(query) {
-        // ... (Search remains same)
-        const q = query.toLowerCase();
-        const dataset = state.currentMode === 'CODE' ? state.allFiles : state.summaries;
+    async function loadProblem(item) {
+        el.markdownWrapper.classList.add("hidden");
+        el.docActions.classList.add("hidden");
+        el.docActions.classList.remove("flex");
+        el.docToc.classList.add("hidden");
+        el.docToc.classList.remove("xl:block");
 
-        if (!q) {
-            renderList(dataset);
-            return;
+        el.codeWrapper.classList.remove("hidden");
+        el.problemActions.classList.remove("hidden");
+        el.problemActions.classList.add("flex");
+        el.problemMetaBar.classList.remove("hidden");
+
+        el.activeFilename.textContent = item.DisplayName;
+        if (item.problemNo) {
+            el.activeBadge.textContent = `#${item.problemNo}`;
+            el.activeBadge.classList.remove("hidden");
+        } else {
+            el.activeBadge.classList.add("hidden");
         }
 
-        const terms = q.split(/[\s,]+/).filter(t => t.length > 0);
-        const filtered = dataset.filter(item => {
-            return terms.every(term => {
-                return (
-                    (item.SearchName && item.SearchName.toLowerCase().includes(term)) ||
-                    item.name.toLowerCase().includes(term) ||
-                    (item.problemNo && item.problemNo.toString().includes(term)) ||
-                    (item.topics && item.topics.some(t => t.toLowerCase().includes(term)))
-                );
+        if (item.problemUrl) {
+            el.leetcodeLink.href = item.problemUrl;
+            el.leetcodeLink.classList.remove("hidden");
+            el.leetcodeLink.classList.add("inline-flex");
+        } else {
+            el.leetcodeLink.classList.add("hidden");
+            el.leetcodeLink.classList.remove("inline-flex");
+        }
+
+        el.activeDate.textContent = item.displayDate ? `Solved ${item.displayDate}` : "";
+
+        // Clickable topic badges (click to filter!)
+        el.activeTopics.innerHTML = "";
+        (item.topics || []).forEach(t => {
+            const pill = document.createElement("button");
+            pill.type = "button";
+            pill.className = "pill";
+            pill.textContent = t;
+            pill.title = `Filter by ${t}`;
+            pill.addEventListener("click", () => {
+                state.filters.topics.add(t);
+                renderTopicsPicker();
+                applyFiltersAndRender();
             });
-        });
-        renderList(filtered, q);
-    }
-
-    function renderList(files, highlightQuery = "") {
-        // ... (List rendering remains same)
-        elements.fileList.innerHTML = "";
-        elements.fileCount.textContent = files.length;
-
-        if (files.length === 0) {
-            elements.fileList.innerHTML = `<div class="p-4 text-center text-gray-500 text-xs">No files found.</div>`;
-            return;
-        }
-
-        const fragment = document.createDocumentFragment();
-        files.forEach(file => {
-            const div = document.createElement("div");
-            div.id = `file-${file.name}`;
-            div.className = "file-item group flex items-center gap-3 p-3 rounded-lg cursor-pointer hover:bg-dark-700/50 transition-all border border-transparent hover:border-dark-600";
-            if (state.currentFile === file.name) div.classList.add('active');
-
-            const icon = document.createElement("div");
-            icon.className = "w-8 h-8 rounded-md bg-dark-800 flex items-center justify-center text-gray-500 group-hover:text-brand-500 transition-colors shrink-0";
-            icon.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>`;
-
-            const textDiv = document.createElement("div");
-            textDiv.className = "flex-1 min-w-0";
-
-            const title = document.createElement("div");
-            title.className = "text-sm font-medium text-gray-300 truncate group-hover:text-white transition-colors";
-
-            if (highlightQuery) {
-                const regex = new RegExp(`(${highlightQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
-                title.innerHTML = file.DisplayName.replace(regex, '<span class="text-brand-500 font-bold">$1</span>');
-            } else {
-                title.textContent = file.DisplayName;
-            }
-
-            const meta = document.createElement("div");
-            meta.className = "text-[10px] text-gray-600 truncate";
-
-            if (file.displayDate) {
-                meta.textContent = `Date: ${file.displayDate}`;
-                meta.classList.add('text-brand-500');
-            } else if (file.customDate) {
-                meta.textContent = `Date: ${file.customDate}`;
-                meta.classList.add('text-brand-500');
-            } else if (file.modified) {
-                const date = new Date(file.modified);
-                meta.textContent = "Mod: " + date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
-            } else {
-                meta.textContent = file.size ? `${(file.size / 1024).toFixed(1)} KB` : 'File';
-            }
-
-            const badgeContainer = document.createElement("div");
-            badgeContainer.className = "flex flex-wrap gap-1 mt-1";
-
-            if (file.problemNo) {
-                const probBadge = document.createElement("span");
-                probBadge.className = "px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 text-[9px] border border-blue-500/30";
-                probBadge.textContent = `#${file.problemNo}`;
-                badgeContainer.appendChild(probBadge);
-            }
-
-            if (file.topics && file.topics.length > 0) {
-                const maxProps = 2;
-                file.topics.slice(0, maxProps).forEach(topic => {
-                    const tag = document.createElement("span");
-                    tag.className = "px-1.5 py-0.5 rounded bg-dark-700 text-gray-400 text-[9px] border border-dark-600";
-                    tag.textContent = topic;
-                    badgeContainer.appendChild(tag);
-                });
-                if (file.topics.length > maxProps) {
-                    const more = document.createElement("span");
-                    more.className = "px-1.5 py-0.5 rounded bg-dark-700 text-gray-500 text-[9px]";
-                    more.textContent = `+${file.topics.length - maxProps}`;
-                    badgeContainer.appendChild(more);
-                }
-            }
-
-            textDiv.appendChild(title);
-            textDiv.appendChild(meta);
-            if (badgeContainer.children.length > 0) {
-                textDiv.appendChild(badgeContainer);
-            }
-
-            div.appendChild(icon);
-            div.appendChild(textDiv);
-
-            div.addEventListener("click", () => {
-                loadContent(file);
-                if (window.innerWidth < 768 && window.closeSidebarMobile) {
-                    window.closeSidebarMobile();
-                }
-            });
-            fragment.appendChild(div);
+            el.activeTopics.appendChild(pill);
         });
 
-        elements.fileList.appendChild(fragment);
+        syncRevisionButtons();
+        el.notesTextarea.value = state.revision.notes[item.name] || "";
+        el.notesDrawer.classList.toggle("hidden", !state.showNotes);
+        applyBlindRecallUI();
+
+        const cacheKey = `codex_content_${item.name}`;
+        const cached = Cache.get(cacheKey);
+        let content = null;
+
+        if (cached && cached.timestamp === item.timestamp) {
+            content = cached.content;
+        } else {
+            el.codeContent.textContent = "Loading...";
+            try {
+                const res = await fetch(`./dsa/${item.name}`);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                content = await res.text();
+                Cache.save(cacheKey, { timestamp: item.timestamp, content });
+            } catch (e) {
+                content = cached ? cached.content : `// Error loading file: ${e.message}`;
+            }
+        }
+
+        state.currentCodeRaw = content;
+        const logicNote = extractLogicNote(content);
+        if (logicNote) {
+            el.intuitionToggle.classList.remove("hidden");
+            el.intuitionText.textContent = logicNote;
+            el.intuitionToggle.textContent = state.showIntuition ? "Hide Intuition" : "Show Intuition";
+            el.intuitionPanel.classList.toggle("hidden", !state.showIntuition);
+        } else {
+            el.intuitionToggle.classList.add("hidden");
+            el.intuitionPanel.classList.add("hidden");
+        }
+
+        renderCode(content, item.language || "java");
     }
 
-    function renderCode(code, language = 'java') {
-        elements.codeContent.textContent = code;
-        
-        // Update language class for Prism
-        elements.codeContent.className = `language-${language}`;
-        
-        // Update footer indicator
-        const langIndicator = document.getElementById('lang-indicator');
-        if (langIndicator) langIndicator.textContent = language.toUpperCase();
-
+    function renderCode(code, language = "java") {
+        el.codeContent.textContent = code;
+        el.codeContent.className = `language-${language}`;
+        el.langIndicator.textContent = language.toUpperCase();
         if (window.Prism) {
-            Prism.highlightElement(elements.codeContent);
-            setTimeout(linkifyComments, 0);
+            Prism.highlightElement(el.codeContent);
+            setTimeout(() => {
+                el.codeContent.querySelectorAll(".token.comment").forEach(comment => {
+                    const text = comment.textContent;
+                    const urlRegex = /(https?:\/\/[^\s]+)/g;
+                    if (urlRegex.test(text)) {
+                        comment.innerHTML = escapeHtml(text).replace(urlRegex, url =>
+                            `<a href="${url}" target="_blank" rel="noopener noreferrer" class="comment-link">${url}</a>`
+                        );
+                    }
+                });
+            }, 0);
         }
     }
 
-    function linkifyComments() {
-        const comments = elements.codeContent.querySelectorAll('.token.comment');
-        comments.forEach(comment => {
-            const text = comment.innerText;
-            const urlRegex = /(https?:\/\/[^\s]+)/g;
-            if (urlRegex.test(text)) {
-                comment.innerHTML = text.replace(urlRegex, (url) => {
-                    return `<a href="${url}" target="_blank" class="comment-link">${url}</a>`;
+    async function loadMarkdownDoc(item) {
+        el.codeWrapper.classList.add("hidden");
+        el.problemActions.classList.add("hidden");
+        el.problemActions.classList.remove("flex");
+        el.problemMetaBar.classList.add("hidden");
+        el.notesDrawer.classList.add("hidden");
+        el.intuitionPanel.classList.add("hidden");
+        el.leetcodeLink.classList.add("hidden");
+        el.leetcodeLink.classList.remove("inline-flex");
+
+        el.markdownWrapper.classList.remove("hidden");
+        el.docActions.classList.remove("hidden");
+        el.docActions.classList.add("flex");
+
+        el.activeFilename.textContent = item.DisplayName;
+        if (state.currentMode === "CHEATSHEET") {
+            el.activeBadge.textContent = item.level || "GUIDE";
+            el.activeBadge.classList.remove("hidden");
+            el.langIndicator.textContent = `MODULE ${String(item.order).padStart(2, "0")}`;
+        } else {
+            el.activeBadge.classList.add("hidden");
+            el.langIndicator.textContent = "MARKDOWN";
+        }
+
+        // Meta Banner for Cheatsheet (summary + "Practice matching problems" cross-links)
+        if (state.currentMode === "CHEATSHEET") {
+            const matchingTopics = (item.tags || []).filter(tag =>
+                state.allTopics.some(t => t.name.toLowerCase() === tag.toLowerCase())
+            );
+            const lvlClass = `badge-${(item.level || "core").toLowerCase()}`;
+            el.docMetaBanner.innerHTML = `
+                <div class="flex items-center gap-2 mb-2 flex-wrap">
+                    <span class="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)]">Module ${String(item.order).padStart(2, "0")} · ${escapeHtml(item.category || "")}</span>
+                    <span class="text-[10px] font-mono px-2 py-0.5 rounded-full ${lvlClass}">${escapeHtml(item.level || "")}</span>
+                </div>
+                ${item.summary ? `<p class="text-sm text-[var(--text-muted)] mb-3">${escapeHtml(item.summary)}</p>` : ""}
+                ${matchingTopics.length > 0 ? `
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="text-[10px] font-mono uppercase tracking-[0.12em] text-[var(--text-subtle)] mr-1">Practice solved:</span>
+                        ${matchingTopics.map(t => `<button type="button" class="pill practice-topic-btn" data-topic="${escapeHtml(t)}">${escapeHtml(t)} →</button>`).join("")}
+                    </div>` : ""}
+            `;
+            el.docMetaBanner.classList.remove("hidden");
+            el.docMetaBanner.querySelectorAll(".practice-topic-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const topic = btn.dataset.topic;
+                    const exact = state.allTopics.find(t => t.name.toLowerCase() === topic.toLowerCase());
+                    state.filters.topics.clear();
+                    if (exact) state.filters.topics.add(exact.name);
+                    switchMode("CODE");
+                    renderTopicsPicker();
                 });
+            });
+        } else {
+            el.docMetaBanner.classList.add("hidden");
+        }
+
+        const folder = state.currentMode === "CHEATSHEET" ? "cheatsheet" : "Summaries";
+        const cacheKey = `codex_doc_${folder}_${item.name}`;
+        const cached = Cache.get(cacheKey);
+        let rawMd = null;
+
+        if (cached && cached.timestamp === item.timestamp) {
+            rawMd = cached.content;
+        } else {
+            el.markdownContent.innerHTML = `<div class="py-12 text-center font-mono text-xs text-[var(--text-muted)]">Loading...</div>`;
+            try {
+                const res = await fetch(`./${folder}/${item.name}`);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                rawMd = await res.text();
+                Cache.save(cacheKey, { timestamp: item.timestamp || Date.now(), content: rawMd });
+            } catch (e) {
+                rawMd = cached ? cached.content : `> Failed to load document: ${e.message}`;
+            }
+        }
+
+        const cleanMd = stripFrontmatter(rawMd);
+        if (window.marked) {
+            el.markdownContent.innerHTML = marked.parse(cleanMd);
+        } else {
+            el.markdownContent.textContent = cleanMd;
+        }
+
+        enhanceRenderedMarkdown();
+    }
+
+    function enhanceRenderedMarkdown() {
+        // Assign heading IDs + build TOC
+        const headings = el.markdownContent.querySelectorAll("h2, h3");
+        el.tocList.innerHTML = "";
+        headings.forEach((h, idx) => {
+            const id = slugifyHeading(h.textContent) || `sec-${idx}`;
+            h.id = id;
+            const a = document.createElement("a");
+            a.href = `#${id}`;
+            a.className = `block truncate transition-colors hover:text-[var(--primary)] ${h.tagName === "H3" ? "pl-3 text-[var(--text-subtle)] text-[11px]" : "text-[var(--text-muted)] font-medium"}`;
+            a.textContent = h.textContent;
+            a.addEventListener("click", (e) => {
+                e.preventDefault();
+                h.scrollIntoView({ behavior: "smooth", block: "start" });
+            });
+            el.tocList.appendChild(a);
+        });
+
+        const hasToc = headings.length >= 2 && state.showToc;
+        el.docToc.classList.toggle("xl:block", hasToc);
+
+        // Wrap code blocks with sleek lang bar + Copy button + Prism highlight
+        el.markdownContent.querySelectorAll("pre").forEach(pre => {
+            if (pre.parentElement && pre.parentElement.classList.contains("md-code-wrap")) return;
+            const code = pre.querySelector("code");
+            const langMatch = code ? (code.className || "").match(/language-([\w+-]+)/) : null;
+            const lang = langMatch ? langMatch[1] : "text";
+
+            const wrap = document.createElement("div");
+            wrap.className = "md-code-wrap";
+
+            const bar = document.createElement("div");
+            bar.className = "md-code-bar";
+            bar.innerHTML = `<span class="font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--text-subtle)]">${escapeHtml(lang)}</span>`;
+            const copyBtn = document.createElement("button");
+            copyBtn.type = "button";
+            copyBtn.className = "md-copy-btn";
+            copyBtn.textContent = "Copy";
+            copyBtn.addEventListener("click", async () => {
+                try {
+                    await navigator.clipboard.writeText(code ? code.textContent : pre.textContent);
+                    copyBtn.textContent = "Copied";
+                    setTimeout(() => copyBtn.textContent = "Copy", 1400);
+                } catch (e) {}
+            });
+            bar.appendChild(copyBtn);
+
+            pre.parentNode.insertBefore(wrap, pre);
+            wrap.appendChild(bar);
+            wrap.appendChild(pre);
+
+            if (code && window.Prism) {
+                Prism.highlightElement(code);
             }
         });
+    }
+
+    // ============================================================
+    // Revision Actions
+    // ============================================================
+    function syncRevisionButtons() {
+        const name = state.currentFile;
+        const s = name ? state.revision.status[name] : null;
+        const isStar = name ? state.revision.starred.has(name) : false;
+
+        el.btnRevised.className = "icon-btn";
+        el.btnReview.className = "icon-btn";
+        el.btnStar.className = "icon-btn icon-btn-square";
+
+        if (s === "revised") {
+            el.btnRevised.style.background = "var(--status-revised-soft)";
+            el.btnRevised.style.color = "var(--status-revised)";
+            el.btnRevised.style.borderColor = "var(--status-revised-border)";
+        } else {
+            el.btnRevised.style.cssText = "";
+        }
+        if (s === "review") {
+            el.btnReview.style.background = "var(--status-review-soft)";
+            el.btnReview.style.color = "var(--status-review)";
+            el.btnReview.style.borderColor = "var(--status-review-border)";
+        } else {
+            el.btnReview.style.cssText = "";
+        }
+        if (isStar) {
+            el.btnStar.style.background = "var(--status-star-soft)";
+            el.btnStar.style.color = "var(--status-star)";
+            el.btnStar.style.borderColor = "rgba(229,184,105,0.4)";
+        } else {
+            el.btnStar.style.cssText = "";
+        }
+        el.btnBlind.classList.toggle("active", state.blindRecall);
+        el.btnNotes.classList.toggle("active", state.showNotes);
+    }
+
+    function toggleStatus(targetStatus) {
+        if (!state.currentFile || state.currentMode !== "CODE") return;
+        const cur = state.revision.status[state.currentFile];
+        if (cur === targetStatus) delete state.revision.status[state.currentFile];
+        else state.revision.status[state.currentFile] = targetStatus;
+        saveRevisionStore();
+        syncRevisionButtons();
+        updateProgressUI();
+        applyFiltersAndRender();
+        highlightActiveSidebarItem();
+    }
+
+    function toggleStar() {
+        if (!state.currentFile || state.currentMode !== "CODE") return;
+        if (state.revision.starred.has(state.currentFile)) state.revision.starred.delete(state.currentFile);
+        else state.revision.starred.add(state.currentFile);
+        saveRevisionStore();
+        syncRevisionButtons();
+        updateProgressUI();
+        applyFiltersAndRender();
+        highlightActiveSidebarItem();
+    }
+
+    function applyBlindRecallUI() {
+        el.codePre.classList.toggle("code-blurred", state.blindRecall);
+        el.blindOverlay.classList.toggle("hidden", !state.blindRecall);
+        el.btnBlind.classList.toggle("active", state.blindRecall);
+    }
+
+    function toggleBlindRecall(forceVal) {
+        if (state.currentMode !== "CODE") return;
+        state.blindRecall = typeof forceVal === "boolean" ? forceVal : !state.blindRecall;
+        applyBlindRecallUI();
+    }
+
+    function navigateRelative(delta) {
+        const list = state.currentMode === "CODE" ? state.filteredFiles
+            : state.currentMode === "SUMMARY" ? state.filteredSummaries
+            : state.filteredCheatsheets;
+        if (list.length === 0) return;
+        const idx = list.findIndex(item => item.name === state.currentFile);
+        const nextIdx = idx === -1 ? 0 : (idx + delta + list.length) % list.length;
+        loadItem(list[nextIdx]);
+    }
+
+    function pickRandomProblem() {
+        if (state.currentMode !== "CODE") switchMode("CODE");
+        const pool = state.filteredFiles.length > 0 ? state.filteredFiles : state.allFiles;
+        if (pool.length === 0) return;
+        let pick = pool[Math.floor(Math.random() * pool.length)];
+        if (pool.length > 1 && pick.name === state.currentFile) {
+            pick = pool[(pool.indexOf(pick) + 1) % pool.length];
+        }
+        loadItem(pick);
+    }
+
+    // ============================================================
+    // Sidebar Mobile & Resizer
+    // ============================================================
+    function toggleSidebar() {
+        const isClosed = el.sidebar.classList.contains("-translate-x-full");
+        if (isClosed) {
+            el.sidebar.classList.remove("-translate-x-full");
+            el.sidebarBackdrop.classList.remove("hidden");
+            requestAnimationFrame(() => el.sidebarBackdrop.classList.remove("opacity-0"));
+        } else {
+            closeSidebar();
+        }
+    }
+
+    function closeSidebar() {
+        if (!el.sidebar.classList.contains("-translate-x-full")) {
+            el.sidebar.classList.add("-translate-x-full");
+            el.sidebarBackdrop.classList.add("opacity-0");
+            setTimeout(() => el.sidebarBackdrop.classList.add("hidden"), 250);
+        }
+    }
+
+    // ============================================================
+    // Event Listeners
+    // ============================================================
+    function setupEventListeners() {
+        el.modeCode.addEventListener("click", () => switchMode("CODE"));
+        el.modeSummary.addEventListener("click", () => switchMode("SUMMARY"));
+        el.modeCheatsheet.addEventListener("click", () => switchMode("CHEATSHEET"));
+
+        const onSearch = debounce((val) => {
+            state.searchQuery = val;
+            updateTopicHeaderControls();
+            applyFiltersAndRender();
+            el.searchSpinner.classList.add("hidden");
+        }, 160);
+
+        const handleInput = (e) => {
+            el.searchSpinner.classList.remove("hidden");
+            if (e.target === el.searchInput && el.searchInputMobile) el.searchInputMobile.value = e.target.value;
+            if (e.target === el.searchInputMobile && el.searchInput) el.searchInput.value = e.target.value;
+            onSearch(e.target.value);
+        };
+        el.searchInput.addEventListener("input", handleInput);
+        if (el.searchInputMobile) el.searchInputMobile.addEventListener("input", handleInput);
+
+        el.langPills.addEventListener("click", (e) => {
+            const btn = e.target.closest("[data-lang]");
+            if (btn) setLangFilter(btn.dataset.lang);
+        });
+        el.statusPills.addEventListener("click", (e) => {
+            const btn = e.target.closest("[data-status]");
+            if (btn) setStatusFilter(btn.dataset.status);
+        });
+        el.levelPills.addEventListener("click", (e) => {
+            const btn = e.target.closest("[data-level]");
+            if (btn) setLevelFilter(btn.dataset.level);
+        });
+
+        el.dateFilterSelect.addEventListener("change", (e) => {
+            state.filters.dateDays = e.target.value;
+            updateTopicHeaderControls();
+            applyFiltersAndRender();
+        });
+        el.sortSelect.addEventListener("change", (e) => {
+            state.sortMode = e.target.value;
+            applyFiltersAndRender();
+        });
+
+        el.topicsToggleBtn.addEventListener("click", () => {
+            const open = el.topicsDrawer.classList.toggle("hidden") === false;
+            el.topicsChevron.style.transform = open ? "rotate(90deg)" : "";
+        });
+        el.topicSearchInput.addEventListener("input", debounce(renderTopicsPicker, 120));
+        el.topicMatchModeBtn.addEventListener("click", () => {
+            state.filters.topicMatch = state.filters.topicMatch === "ANY" ? "ALL" : "ANY";
+            updateTopicHeaderControls();
+            applyFiltersAndRender();
+        });
+        el.clearFiltersBtn.addEventListener("click", resetAllFilters);
+
+        // Header actions
+        el.themeToggle.addEventListener("click", () => {
+            applyTheme(document.documentElement.classList.contains("light") ? "dark" : "light");
+        });
+        el.refreshBtn.addEventListener("click", () => Promise.all([loadFiles(), loadSummaries(), loadCheatsheets()]));
+        el.randomBtn.addEventListener("click", pickRandomProblem);
+        el.welcomeRandom.addEventListener("click", pickRandomProblem);
+        el.welcomeCheatsheet.addEventListener("click", () => switchMode("CHEATSHEET"));
+
+        // Revision controls
+        el.btnRevised.addEventListener("click", () => toggleStatus("revised"));
+        el.btnReview.addEventListener("click", () => toggleStatus("review"));
+        el.btnStar.addEventListener("click", toggleStar);
+        el.btnBlind.addEventListener("click", () => toggleBlindRecall());
+        el.btnReveal.addEventListener("click", () => toggleBlindRecall(false));
+        el.btnPrev.addEventListener("click", () => navigateRelative(-1));
+        el.btnNext.addEventListener("click", () => navigateRelative(1));
+        el.btnNotes.addEventListener("click", () => {
+            state.showNotes = !state.showNotes;
+            el.notesDrawer.classList.toggle("hidden", !state.showNotes);
+            syncRevisionButtons();
+            if (state.showNotes) el.notesTextarea.focus();
+        });
+        el.notesTextarea.addEventListener("input", debounce(() => {
+            if (!state.currentFile) return;
+            const val = el.notesTextarea.value;
+            if (val.trim()) state.revision.notes[state.currentFile] = val;
+            else delete state.revision.notes[state.currentFile];
+            saveRevisionStore();
+            el.notesSavedHint.textContent = "Saved ✓";
+            setTimeout(() => el.notesSavedHint.textContent = "Auto-saved", 1200);
+        }, 250));
+
+        el.intuitionToggle.addEventListener("click", () => {
+            state.showIntuition = !state.showIntuition;
+            el.intuitionPanel.classList.toggle("hidden", !state.showIntuition);
+            el.intuitionToggle.textContent = state.showIntuition ? "Hide Intuition" : "Show Intuition";
+        });
+
+        el.btnCopy.addEventListener("click", async () => {
+            try {
+                await navigator.clipboard.writeText(state.currentCodeRaw || "");
+                el.copyLabel.textContent = "Copied";
+                setTimeout(() => el.copyLabel.textContent = "Copy", 1400);
+            } catch (e) {}
+        });
+
+        el.btnTocToggle.addEventListener("click", () => {
+            state.showToc = !state.showToc;
+            el.docToc.classList.toggle("xl:block", state.showToc);
+        });
+        el.btnPrint.addEventListener("click", () => window.print());
+
+        // Sidebar mobile + resizer
+        el.menuToggle.addEventListener("click", toggleSidebar);
+        el.sidebarBackdrop.addEventListener("click", closeSidebar);
+
+        let isResizing = false;
+        el.resizer.addEventListener("mousedown", (e) => {
+            isResizing = true;
+            document.body.style.cursor = "col-resize";
+            e.preventDefault();
+        });
+        document.addEventListener("mousemove", (e) => {
+            if (!isResizing) return;
+            if (e.clientX >= 240 && e.clientX <= 560) {
+                el.sidebar.style.width = `${e.clientX}px`;
+            }
+        });
+        document.addEventListener("mouseup", () => {
+            if (isResizing) {
+                isResizing = false;
+                document.body.style.cursor = "";
+            }
+        });
+
+        // Modals
+        el.shortcutsBtn.addEventListener("click", () => el.shortcutsModal.classList.remove("hidden"));
+        el.closeShortcutsModal.addEventListener("click", () => el.shortcutsModal.classList.add("hidden"));
+        el.shortcutsModal.addEventListener("click", (e) => {
+            if (e.target === el.shortcutsModal) el.shortcutsModal.classList.add("hidden");
+        });
+
+        el.progressMenuBtn.addEventListener("click", () => {
+            el.progressModalMsg.textContent = "";
+            el.progressModal.classList.remove("hidden");
+        });
+        el.closeProgressModal.addEventListener("click", () => el.progressModal.classList.add("hidden"));
+        el.progressModal.addEventListener("click", (e) => {
+            if (e.target === el.progressModal) el.progressModal.classList.add("hidden");
+        });
+        el.exportProgressBtn.addEventListener("click", () => {
+            const payload = JSON.stringify({
+                status: state.revision.status,
+                starred: Array.from(state.revision.starred),
+                notes: state.revision.notes,
+                exportedAt: new Date().toISOString()
+            }, null, 2);
+            const blob = new Blob([payload], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `codex-revision-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            el.progressModalMsg.textContent = "Backup JSON downloaded.";
+        });
+        el.importProgressInput.addEventListener("change", (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const parsed = JSON.parse(reader.result);
+                    state.revision = {
+                        status: parsed.status || {},
+                        starred: new Set(parsed.starred || []),
+                        notes: parsed.notes || {}
+                    };
+                    saveRevisionStore();
+                    updateProgressUI();
+                    syncRevisionButtons();
+                    applyFiltersAndRender();
+                    el.progressModalMsg.textContent = "Progress imported successfully.";
+                } catch (err) {
+                    el.progressModalMsg.textContent = "Invalid JSON file.";
+                }
+            };
+            reader.readAsText(file);
+        });
+        el.resetProgressBtn.addEventListener("click", () => {
+            state.revision = { status: {}, starred: new Set(), notes: {} };
+            saveRevisionStore();
+            updateProgressUI();
+            syncRevisionButtons();
+            applyFiltersAndRender();
+            el.progressModalMsg.textContent = "All local progress cleared.";
+        });
+
+        // Keyboard Shortcuts
+        document.addEventListener("keydown", (e) => {
+            const tag = (e.target.tagName || "").toLowerCase();
+            const isTyping = tag === "input" || tag === "textarea" || tag === "select";
+
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+                e.preventDefault();
+                el.searchInput.focus();
+                return;
+            }
+            if (e.key === "Escape") {
+                el.shortcutsModal.classList.add("hidden");
+                el.progressModal.classList.add("hidden");
+                if (isTyping) e.target.blur();
+                return;
+            }
+            if (isTyping) return;
+
+            const k = e.key.toLowerCase();
+            if (e.key === "/") { e.preventDefault(); el.searchInput.focus(); }
+            else if (e.key === "?") { el.shortcutsModal.classList.toggle("hidden"); }
+            else if (k === "1") switchMode("CODE");
+            else if (k === "2") switchMode("SUMMARY");
+            else if (k === "3") switchMode("CHEATSHEET");
+            else if (k === "j") navigateRelative(1);
+            else if (k === "k") navigateRelative(-1);
+            else if (k === "m") toggleStatus("revised");
+            else if (k === "r") toggleStatus("review");
+            else if (k === "s") toggleStar();
+            else if (k === "b") toggleBlindRecall();
+            else if (e.key === " " && state.blindRecall) { e.preventDefault(); toggleBlindRecall(false); }
+            else if (k === "n" && state.currentMode === "CODE" && state.currentFile) {
+                e.preventDefault();
+                state.showNotes = !state.showNotes;
+                el.notesDrawer.classList.toggle("hidden", !state.showNotes);
+                syncRevisionButtons();
+                if (state.showNotes) el.notesTextarea.focus();
+            }
+        });
+
+        window.addEventListener("online", () => updateStatus(true));
+        window.addEventListener("offline", () => updateStatus(false));
     }
 });
